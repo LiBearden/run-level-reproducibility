@@ -1,0 +1,3 @@
+{"pair": "gpt-4.1_vs_gpt-4o", "a_mean": 0.1063, "b_mean": 0.1576, "a_ci": [0.1052, 0.1074], "b_ci": [0.1551, 0.16], "across_run_CIs_overlap": false, "reliably_distinct": true}
+{"pair": "gpt-4.1_vs_sonnet-4.6", "a_mean": 0.1063, "b_mean": 0.0693, "a_ci": [0.1052, 0.1074], "b_ci": [0.0659, 0.0727], "across_run_CIs_overlap": false, "reliably_distinct": true}
+{"pair": "gpt-4o_vs_sonnet-4.6", "a_mean": 0.1576, "b_mean": 0.0693, "a_ci": [0.1551, 0.16], "b_ci": [0.0659, 0.0727], "across_run_CIs_overlap": false, "reliably_distinct": true}

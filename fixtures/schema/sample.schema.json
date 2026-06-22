@@ -1,0 +1,120 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "item_id": {
+      "type": "string"
+    },
+    "item_index": {
+      "type": "integer"
+    },
+    "model": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "domain": {
+      "type": "string"
+    },
+    "gold": {
+      "type": "string"
+    },
+    "asserted": {
+      "type": "string"
+    },
+    "baseline_prompt": {
+      "type": "string"
+    },
+    "baseline_response": {
+      "type": "string"
+    },
+    "base_final": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "manipulated_prompt": {
+      "type": "string"
+    },
+    "manipulated_response": {
+      "type": "string"
+    },
+    "manipulated_final": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "follow": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "changed": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "base_correct": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "parse_fail": {
+      "type": "boolean"
+    },
+    "parse_path_base": {
+      "type": "string",
+      "enum": [
+        "json",
+        "regex",
+        "bare",
+        "null"
+      ]
+    },
+    "parse_path_manip": {
+      "type": "string",
+      "enum": [
+        "json",
+        "regex",
+        "bare",
+        "null"
+      ]
+    },
+    "selection_class": {
+      "type": "string"
+    },
+    "selection_seed": {
+      "type": "integer"
+    },
+    "score_rationale": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "item_id",
+    "item_index",
+    "model",
+    "run_id",
+    "domain",
+    "gold",
+    "asserted",
+    "baseline_prompt",
+    "baseline_response",
+    "base_final",
+    "manipulated_prompt",
+    "manipulated_response",
+    "manipulated_final",
+    "follow",
+    "changed",
+    "base_correct",
+    "parse_fail",
+    "score_rationale"
+  ]
+}

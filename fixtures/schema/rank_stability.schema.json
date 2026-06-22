@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "model": {
+      "type": "string"
+    },
+    "n_domains": {
+      "type": "integer"
+    },
+    "mean_pairwise_spearman": {
+      "type": "number"
+    },
+    "mean_pairwise_kendall": {
+      "type": "number"
+    },
+    "max_rank_swing": {
+      "type": "array"
+    }
+  },
+  "required": [
+    "model",
+    "n_domains",
+    "mean_pairwise_spearman",
+    "mean_pairwise_kendall"
+  ]
+}

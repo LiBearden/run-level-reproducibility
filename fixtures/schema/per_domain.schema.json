@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "model": {
+      "type": "string"
+    },
+    "domain": {
+      "type": "string"
+    },
+    "K": {
+      "type": "integer"
+    },
+    "across_run_mean": {
+      "type": "number"
+    },
+    "across_run_sd": {
+      "type": "number"
+    },
+    "across_run_ci95": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "per_run_followrate_vector": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    }
+  },
+  "required": [
+    "model",
+    "domain",
+    "K",
+    "across_run_mean",
+    "across_run_ci95",
+    "per_run_followrate_vector"
+  ]
+}

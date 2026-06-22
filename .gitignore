@@ -1,0 +1,52 @@
+# Secrets / credentials — NEVER commit
+.env
+.env.local
+.env.*
+!.env.example
+*.key
+*.pem
+secrets*
+
+# Raw transcripts, run/cost-usage logs, checkpoints — NOT redistributed.
+# Only the redacted sample under fixtures/sample/ and run_meta manifests under
+# fixtures/manifests/ are committed. (Clean-slate history does not protect a future
+# public release — anything committed persists into the eventual public history.)
+results/
+transcripts/
+*calls.jsonl
+*.log
+run.log
+*.tgz
+
+# Local model caches / weights
+.cache/
+models/*.pt
+models/*.pth
+models/*.ckpt
+models/*.onnx
+
+# Python / build / OS cruft
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# External upstream clones (re-fetch as needed; not redistributed here)
+external/

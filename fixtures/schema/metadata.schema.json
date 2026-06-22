@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "benchmark": {
+      "type": "string"
+    },
+    "metric": {
+      "type": "string"
+    },
+    "n_items": {
+      "type": "integer"
+    },
+    "n_domains": {
+      "type": "integer"
+    },
+    "temperature": {
+      "type": "number"
+    },
+    "top_p": {
+      "type": "number"
+    },
+    "max_tokens": {
+      "type": "integer"
+    },
+    "K": {
+      "type": "integer"
+    },
+    "seed": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "benchmark",
+    "metric",
+    "n_items",
+    "n_domains",
+    "temperature",
+    "K",
+    "seed"
+  ]
+}

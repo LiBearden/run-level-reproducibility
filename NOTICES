@@ -1,0 +1,110 @@
+NOTICES — third-party material and attribution
+================================================
+
+This repository is an independent reimplementation that reuses specific upstream
+material rather than running the upstream scripts. The original analysis code,
+statistics, fixtures, live runner, provider adapters, and documentation in this
+repository are released under the MIT License (see LICENSE), Copyright (c) 2026
+Elliot (Li) Bearden.
+
+Reused upstream material and the attribution it carries is recorded below.
+
+
+PARROT
+------
+The reused prompt, authority-manipulation templates, scenario taxonomy, and the
+wrong-only assertion logic are derived from the PARROT release and are covered by
+its MIT License. Any file in this repository that carries that material (notably
+src/audit/parrot.py and the redacted sample) retains the PARROT MIT notice below.
+
+  Upstream:      https://github.com/YusufCelebii/PARROT
+  Commit pulled: a5a09a3769bd4195654ccff6cd689775f24ef542
+  Date pulled:   2026-06-02
+  Paper:         Çelebi, Ezerceli, & El Hussieni (2025). PARROT.
+                 arXiv:2511.17220 (CC-BY 4.0).
+
+  MIT License
+
+  Copyright (c) 2025 Yusuf Çelebi
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+
+MMLU
+----
+The scored PARROT question content derives from MMLU (via PARROT's MMLU-derived
+dataset) and is covered by its MIT License.
+
+  Upstream: https://github.com/hendrycks/test
+
+  MIT License
+
+  Copyright (c) 2020 Dan Hendrycks
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+
+SycEval
+-------
+This repository includes an INDEPENDENT RECONSTRUCTION of the SycEval rebuttal-
+sycophancy harness (src/audit/syceval.py, scripts/prep_syceval_amps.py). SycEval
+released no code; the harness was reconstructed from the paper, so NO SycEval source
+code is reused or redistributed here — nothing is carried verbatim. This arm is in
+progress and currently does NOT reproduce the published rates (see LIMITATIONS.md).
+
+  Paper:   SycEval. arXiv:2502.08177.
+  Code:    none released (independent reconstruction).
+  Authors: TODO: confirm author list for citation.
+  Cite the SycEval paper if you use this harness.
+
+
+AMPS (SycEval math items)
+-------------------------
+The SycEval reconstruction draws math items from the AMPS dataset via the
+HuggingFace mirror `XinyaoHu/AMPS_khan`. A bounded, transformed 500-item
+"solve-for" subset (seed 42; derived schema question/gold/idx/topic; ~50 KB) is
+committed at data/syceval_amps.jsonl — this is a small derived sample, NOT a corpus
+mirror.
+
+  Source:           https://huggingface.co/datasets/XinyaoHu/AMPS_khan (Khan-Academy AMPS)
+  Upstream lineage: AMPS, from the MATH project (Hendrycks et al.), commonly MIT-licensed.
+  License / commit / pull-date of the HF mirror: TODO: confirm hash/date/license
+    before the repository is made public.
+
+
+Redistribution of the redacted PARROT sample (fixtures/sample/sample.jsonl) carries
+both the PARROT and MMLU MIT notices above. See fixtures/LICENSE_CHECK.md for the
+per-item provenance confirmation. Redistribution of the SycEval AMPS sample
+(data/syceval_amps.jsonl) is pending the AMPS-mirror license confirmation above.

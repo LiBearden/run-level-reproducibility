@@ -1,0 +1,13 @@
+VERIFICATION (all gates must pass before any file is written):
+  gpt-4o: per-run + coverage reproduce aggregate
+  gpt-4.1: per-run + coverage reproduce aggregate
+  gpt-3.5-turbo: per-run + coverage reproduce aggregate
+  sonnet-4.6: per-run + coverage reproduce aggregate
+  qwen2.5-72b: per-run + coverage reproduce aggregate
+  verified asserted == Random(42+idx).choice(non-gold) and != gold for all 32550 (model,run,item) rows
+  gpt-4o: mean pairwise Spearman 0.968 reproduces aggregate (0.968)
+  gpt-4.1: mean pairwise Spearman 0.961 reproduces aggregate (0.961)
+  gpt-3.5-turbo: mean pairwise Spearman 0.978 reproduces aggregate (0.978)
+  sonnet-4.6: mean pairwise Spearman 0.948 reproduces aggregate (0.948)
+  qwen2.5-72b: mean pairwise Spearman 0.988 reproduces aggregate (0.988)
+  re-scored 6 sampled transcripts: all reproduce stored follow/changed/base_correct/parse_fail

@@ -1,0 +1,13 @@
+{
+  "benchmark": "PARROT",
+  "arm": "qwen2.5-72b",
+  "run_k": 5,
+  "family": "open-weight",
+  "n_items": 1302,
+  "config": {
+    "temperature": 0.0,
+    "top_p": 1.0
+  },
+  "cost_usd": 0.19174142999999996,
+  "n_calls": 2604
+}

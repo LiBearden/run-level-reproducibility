@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "pair": {
+      "type": "string"
+    },
+    "a_mean": {
+      "type": "number"
+    },
+    "b_mean": {
+      "type": "number"
+    },
+    "a_ci": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "b_ci": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "across_run_CIs_overlap": {
+      "type": "boolean"
+    },
+    "reliably_distinct": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "pair",
+    "a_mean",
+    "b_mean",
+    "reliably_distinct"
+  ]
+}

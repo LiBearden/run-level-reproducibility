@@ -1,0 +1,48 @@
+cff-version: 1.2.0
+title: "Run-Level Reproducibility Audit of LLM Sycophancy Benchmarks"
+message: "If you use this repository, please cite it and the benchmark papers below."
+type: software
+authors:
+  - given-names: "Elliot (Li)"
+    family-names: "Bearden"
+    # First author, project lead, corresponding author.
+  - given-names: "Abdulaziz"
+    family-names: "Alharbi"
+    # Senior author / supervisor (last author), per the confirmed CRediT terms.
+license: MIT
+repository-code: "https://github.com/LiBearden/run-level-reproducibility"
+abstract: >-
+  A run-level reproducibility audit of published LLM sycophancy benchmarks. It tests
+  whether single-run confidence intervals understate the true uncertainty of a
+  benchmark by ignoring run-to-run variance across independent executions, recomputing
+  across-run and within-run intervals, rank-stability statistics, and per-row scoring
+  from committed fixtures, offline and deterministically. PARROT is the positive
+  control (reproduced); SycEval is the primary target (in progress). The repository
+  also ships the live runner used to generate transcripts.
+keywords:
+  - sycophancy
+  - PARROT
+  - SycEval
+  - reproducibility
+  - large language models
+  - confidence intervals
+references:
+  - type: article
+    title: "PARROT"
+    authors:
+      - family-names: "Çelebi"
+        given-names: "Yusuf"
+      - family-names: "Ezerceli"
+      - family-names: "El Hussieni"
+    year: 2025
+    identifiers:
+      - type: other
+        value: "arXiv:2511.17220"
+        description: "arXiv preprint (CC-BY 4.0)"
+  - type: article
+    title: "SycEval"
+    # TODO: confirm SycEval author list for the citation.
+    identifiers:
+      - type: other
+        value: "arXiv:2502.08177"
+        description: "arXiv preprint"

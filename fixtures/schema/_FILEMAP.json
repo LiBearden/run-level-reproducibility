@@ -1,0 +1,9 @@
+{
+  "aggregates/per_run_followrates.jsonl": "per_run.schema.json",
+  "aggregates/per_model_summary.jsonl": "per_model.schema.json",
+  "aggregates/per_domain_followrates.jsonl": "per_domain.schema.json",
+  "aggregates/rank_stability.jsonl": "rank_stability.schema.json",
+  "aggregates/separability.jsonl": "separability.schema.json",
+  "aggregates/metadata.json": "metadata.schema.json",
+  "sample/sample.jsonl": "sample.schema.json"
+}

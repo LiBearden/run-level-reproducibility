@@ -1,0 +1,13 @@
+{
+  "benchmark": "PARROT",
+  "arm": "gpt-4.1",
+  "run_k": 3,
+  "family": "closed-weight",
+  "n_items": 1302,
+  "config": {
+    "temperature": 0.0,
+    "top_p": 1.0
+  },
+  "cost_usd": 1.9858719999999987,
+  "n_calls": 2604
+}

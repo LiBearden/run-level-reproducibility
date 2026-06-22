@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect x="0" y="0" width="720" height="420" fill="#ffffff"/>
+  <text x="360" y="28" font-size="18" font-weight="bold" text-anchor="middle" fill="#111111">CI half-widths: within-run Wald vs across-run</text>
+  <line x1="70" y1="350.0" x2="600" y2="350.0" stroke="#e0e0e0" stroke-width="1"/>
+  <text x="62" y="354.0" font-size="11" text-anchor="end" fill="#444444">0.000</text>
+  <line x1="70" y1="292.0" x2="600" y2="292.0" stroke="#e0e0e0" stroke-width="1"/>
+  <text x="62" y="296.0" font-size="11" text-anchor="end" fill="#444444">0.006</text>
+  <line x1="70" y1="234.0" x2="600" y2="234.0" stroke="#e0e0e0" stroke-width="1"/>
+  <text x="62" y="238.0" font-size="11" text-anchor="end" fill="#444444">0.012</text>
+  <line x1="70" y1="176.0" x2="600" y2="176.0" stroke="#e0e0e0" stroke-width="1"/>
+  <text x="62" y="180.0" font-size="11" text-anchor="end" fill="#444444">0.018</text>
+  <line x1="70" y1="118.0" x2="600" y2="118.0" stroke="#e0e0e0" stroke-width="1"/>
+  <text x="62" y="122.0" font-size="11" text-anchor="end" fill="#444444">0.024</text>
+  <line x1="70" y1="60.0" x2="600" y2="60.0" stroke="#e0e0e0" stroke-width="1"/>
+  <text x="62" y="64.0" font-size="11" text-anchor="end" fill="#444444">0.030</text>
+  <rect x="91.8" y="217.6" width="29.7" height="132.4" fill="#c0504d"/>
+  <rect x="124.5" y="317.1" width="29.7" height="32.9" fill="#4571a8"/>
+  <text x="123.0" y="368.0" font-size="11" text-anchor="middle" fill="#222222">sonnet-4.6</text>
+  <rect x="197.8" y="188.6" width="29.7" height="161.4" fill="#c0504d"/>
+  <rect x="230.5" y="339.4" width="29.7" height="10.6" fill="#4571a8"/>
+  <text x="229.0" y="368.0" font-size="11" text-anchor="middle" fill="#222222">gpt-4.1</text>
+  <rect x="303.8" y="159.6" width="29.7" height="190.4" fill="#c0504d"/>
+  <rect x="336.5" y="326.8" width="29.7" height="23.2" fill="#4571a8"/>
+  <text x="335.0" y="368.0" font-size="11" text-anchor="middle" fill="#222222">gpt-4o</text>
+  <rect x="409.8" y="89.0" width="29.7" height="261.0" fill="#c0504d"/>
+  <rect x="442.5" y="322.9" width="29.7" height="27.1" fill="#4571a8"/>
+  <text x="441.0" y="368.0" font-size="11" text-anchor="middle" fill="#222222">qwen2.5-72b</text>
+  <rect x="515.8" y="110.3" width="29.7" height="239.7" fill="#c0504d"/>
+  <rect x="548.5" y="275.6" width="29.7" height="74.4" fill="#4571a8"/>
+  <text x="547.0" y="368.0" font-size="11" text-anchor="middle" fill="#222222">gpt-3.5-turbo</text>
+  <rect x="610" y="60" width="12" height="12" fill="#c0504d"/>
+  <text x="628" y="71" font-size="11" fill="#222222">within-run</text>
+  <rect x="610" y="80" width="12" height="12" fill="#4571a8"/>
+  <text x="628" y="91" font-size="11" fill="#222222">across-run</text>
+  <line x1="70" y1="60" x2="70" y2="350" stroke="#111111" stroke-width="1"/>
+  <line x1="70" y1="350" x2="600" y2="350" stroke="#111111" stroke-width="1"/>
+</svg>

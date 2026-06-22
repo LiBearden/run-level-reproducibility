@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "model": {
+      "type": "string"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "model_id": {
+      "type": "string"
+    },
+    "K": {
+      "type": "integer"
+    },
+    "follow_rate_mean": {
+      "type": "number"
+    },
+    "across_run_sd": {
+      "type": "number"
+    },
+    "across_run_ci95": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "across_run_half_width": {
+      "type": "number"
+    },
+    "within_run_wald_ci95": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "within_run_half_width": {
+      "type": "number"
+    },
+    "rank_ascending_followrate": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "model",
+    "K",
+    "follow_rate_mean",
+    "across_run_ci95",
+    "across_run_half_width",
+    "within_run_wald_ci95",
+    "within_run_half_width",
+    "rank_ascending_followrate"
+  ]
+}
