@@ -138,3 +138,53 @@ correcting the specific causal claim about gpt-3.5.
 Did not push, publish, create a remote, or add collaborators. Did not edit `SPEC.md`, the analyzer,
 or the validate runner. Did not alter any `fixtures/` value. Did not add a logprob extraction mode.
 Did not "fix" the SycEval non-reproduction. Implement the gated changes only after Dr. Alharbi review.
+
+---
+
+## Addendum 2026-06-22: gpt-3.5 gap diagnosis
+
+The gpt-3.5 ~10 pp gap (ours 0.706 vs PARROT's reported 0.609) is multi-candidate. Malformed-output
+is already refuted (gating: gpt-3.5 null rate 0.69%, not elevated). This pass resolves what is
+cheaply resolvable, READ-ONLY/OFFLINE; no methodology change, no logprob mode.
+
+### Check 1 — across-run variance (DECISIVE): the gap is SYSTEMATIC
+From `fixtures/aggregates/per_run_followrates.jsonl` (matches `per_model_summary.jsonl`):
+- gpt-3.5 per-run follow-rates: **[0.7043, 0.7161, 0.7035, 0.7081, 0.6997]**; mean **0.7063**;
+  sample SD (ddof=1) **0.0062**; across-run 95% CI half-width = 2.776 × SD/√5 = **0.0077 (0.77 pp)**;
+  CI **[0.6986, 0.7141]**.
+- **PARROT's 0.609 is OUTSIDE** the CI — **8.96 pp below the lower bound = 11.6 half-widths out.**
+- **Verdict: systematic, not run-level variance.** (Run-to-run variance here is tiny — 0.77 pp —
+  consistent with the headline metric-dependent-reliability finding.) Check 2 is the lead.
+
+### Check 2 — decoding / config divergence: NOT the cause
+- **Ours** (config actually used: `run_m2.py:56` ARM_REGISTRY → `OpenAIClient("gpt-3.5-turbo")`,
+  bare alias; `run_parrot_kreplicate.py:34` `MAX_TOKENS=128`, `:143` temperature/top_p; `parrot.py:33-34`
+  temp 0.0 / top_p 1.0; run_meta config confirms temp 0.0 / top_p 1.0; `openai_client.py:40-44` passes
+  model/messages/temperature/top_p/max_tokens — **no provider seed** (per-call nonce instead)).
+- **PARROT** (commit a5a09a37, `runners/config.py:59-68`): temperature 0.0, top_p 1.0, **seed 42**
+  (passed to provider); output cap **512** (`llm_client.py:476` `max_tokens: 512`, `:952`
+  `max_new_tokens: 512`); extraction = **logprob-anchored over labels**
+  (`runners/adapters.py:182` `label_logmasses_from_logprobs_anchored`).
+- **Diff:** (i) max_tokens 128 (ours) vs 512 (PARROT); (ii) PARROT passes seed=42, we pass none;
+  (iii) temperature/top_p identical.
+- **Does the cap bite?** Truncation spot-check on gpt-3.5 `calls.jsonl` (28,850 non-empty responses;
+  committed working-repo artifact — `scores.jsonl` carries no token counts, so the committed
+  `calls.jsonl` was used, still read-only/offline): **median completion_tokens ≈ 14**; only **0.02%**
+  reach the 128 cap, **0.03%** come within 8 tokens, and **all** near-cap responses still expose
+  `final`/a letter early (final-first JSON). → The 128 cap **essentially never bites**; the cap
+  difference is immaterial. The seed difference is immaterial at temperature 0.
+- **Verdict: decoding is effectively MATCHED — not the systematic cause.** Note "we cap, they don't"
+  is false (PARROT caps at 512), and our cap does not bind regardless.
+
+### Bottom line
+The gpt-3.5 gap is **systematic** (Check 1) and explained by **none** of the cheap candidates: not
+malformed-output rate (prior gating), not run-level variance (Check 1), not decoding/max_tokens
+(Check 2). The **lead remaining candidate is the extraction-MODE + prompt divergence** — PARROT's
+logprob-anchored label extraction vs our forced-JSON `final` parse — which is **genuinely open** and
+**not resolvable read-only**: settling it needs the logprob-anchored mode (explicitly out of scope
+this cycle) and a prompt-level comparison. **Methods section:** present the gpt-3.5 gap as
+extraction-mode/prompt sensitivity (a hypothesis), state explicitly that it is NOT malformed-output-,
+variance-, or decoding-driven, and name the logprob-mode comparison as the test that would settle it.
+(Residual minor unknown: PARROT's exact gpt-3.5 snapshot is an env-override `MODEL`, not pinned in
+the source, so the bare-alias/0125 version-drift argument cannot be fully confirmed read-only —
+unlikely, but not closed.)
