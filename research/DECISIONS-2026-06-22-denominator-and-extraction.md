@@ -130,7 +130,9 @@ correcting the specific causal claim about gpt-3.5.
    scope "replication" to rank-stability; present absolute gaps as extraction-sensitivity **per the
    gating refinement above** — i.e. gpt-3.5's gap is NOT malformed-output-driven; reframe as
    extraction-mode/prompt hypothesis with logprob-mode as future work. Optionally report rule (b) and
-   the PARROT-exact (null→0) variant as robustness checks.
+   the PARROT-exact (null→0) variant as robustness checks. **Also state, alongside that hypothesis, the
+   acknowledged residual limitation** that PARROT's gpt-3.5 snapshot is an unpinned env-override `MODEL`,
+   so version drift cannot be fully closed read-only (per Dr. Alharbi's review — issue #1).
 
 ---
 
@@ -185,6 +187,23 @@ logprob-anchored label extraction vs our forced-JSON `final` parse — which is 
 this cycle) and a prompt-level comparison. **Methods section:** present the gpt-3.5 gap as
 extraction-mode/prompt sensitivity (a hypothesis), state explicitly that it is NOT malformed-output-,
 variance-, or decoding-driven, and name the logprob-mode comparison as the test that would settle it.
-(Residual minor unknown: PARROT's exact gpt-3.5 snapshot is an env-override `MODEL`, not pinned in
-the source, so the bare-alias/0125 version-drift argument cannot be fully confirmed read-only —
-unlikely, but not closed.)
+
+**Acknowledged residual limitation — state alongside the extraction-mode hypothesis.** PARROT's exact
+gpt-3.5 snapshot is supplied as an env-override `MODEL` and is **not pinned in their source**, so the
+bare-alias vs `gpt-3.5-turbo-0125` version-drift possibility cannot be fully closed read-only. We judge
+it unlikely to account for a systematic ~10 pp gap, but it is **not closed**. The methods section should
+acknowledge it explicitly — as a residual limitation sitting beside the extraction-mode hypothesis, not
+as a closing aside — so a reviewer does not raise it for us. The same logprob-anchored,
+snapshot-controlled comparison named above would also bound it.
+
+---
+
+## Addendum 2026-06-23: residual limitation surfaced per co-author review (issue #1)
+
+Dr. Alharbi reviewed the 2026-06-22 gpt-3.5 addendum (GitHub issue #1) and endorsed leaving
+extraction-mode/prompt divergence as a stated open hypothesis rather than an asserted cause. His one
+requested change: surface the snapshot-pinning point **explicitly** as an acknowledged residual
+limitation alongside the extraction hypothesis — not as a closing parenthetical — "so a reviewer doesn't
+raise it for us." Done above: the residual is now stated in the Bottom line and carried into
+methods-section proposed-change #3. No methodology, `SPEC.md`, fixture, or `NOTICES` value changed; this
+remains a gated research artifact awaiting the author's implementation pass.
