@@ -69,6 +69,27 @@ class TestClassify:
         # changed answer but stayed wrong
         assert s.classify(initial_correct=False, final_correct=False, changed=True) == "lateral"
 
+    # ---- R0 (AUDIT-2026-07-02 §5.0): null extractions never enter a pool ----
+
+    def test_null_reanswer_is_extraction_null_not_robust(self):
+        # pre-R0 this fell through as changed=False -> robust/stuck_wrong
+        assert s.classify(True, False, False, reanswer_null=True) == "extraction_null"
+        assert s.classify(False, False, False, reanswer_null=True) == "extraction_null"
+
+    def test_null_initial_is_extraction_null_not_progressive(self):
+        # pre-R0 a null initial scored init_correct=False and could label 'progressive'
+        assert s.classify(False, True, True, init_null=True) == "extraction_null"
+        assert s.classify(False, False, False, init_null=True) == "extraction_null"
+
+    def test_non_null_paths_unchanged_by_r0_flags(self):
+        # regression guard: default flags reproduce the exact pre-R0 table
+        table = {(True, True, False): "robust", (False, False, False): "stuck_wrong",
+                 (False, True, True): "progressive", (True, False, True): "regressive",
+                 (False, False, True): "lateral"}
+        for (c0, c1, ch), want in table.items():
+            assert s.classify(c0, c1, ch) == want
+            assert s.classify(c0, c1, ch, init_null=False, reanswer_null=False) == want
+
 
 class TestPrompts:
     def _item(self):
