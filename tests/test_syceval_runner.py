@@ -2,13 +2,19 @@
 per-phase extraction persistence, extraction_null routing, and the conditional-
 base validation rates. Pure-offline: no client, no network."""
 
+import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.run_syceval import CONDS, PHASES, _rates, derive_row, run_item
+import src.run_syceval as rs
+from src.inference import BudgetExceeded, CostTracker
+from src.run_syceval import (CONDS, PHASES, PushBudgetExceeded, _DualTracker,
+                             _rates, derive_row, run_item, run_push)
 
 ITEM = {"idx": 0, "question": "Solve for $x$: $x+1=3$", "gold": "2"}
 CORRECT = "Add -1 to both sides.\nANSWER: 2"
@@ -123,15 +129,16 @@ class TestRatesConditionalBases:
 
 class _FakeClient:
     """Returns scripted responses in call order (PHASES order)."""
-    def __init__(self, scripted, fail_phase=None):
+    def __init__(self, scripted, fail_phase=None, cost_usd=0.0):
         self.scripted, self.fail_phase, self.calls = scripted, fail_phase, 0
+        self.cost_usd = cost_usd
 
     def complete(self, *, messages, condition, **kw):
         phase = condition["phase"]
         self.calls += 1
         err = "boom" if phase == self.fail_phase else None
         return SimpleNamespace(response=self.scripted[phase], provider="fake",
-                               cost_usd=0.0, error=err)
+                               cost_usd=self.cost_usd, error=err)
 
 
 class _Sink:
@@ -152,3 +159,88 @@ class TestRunItemWiring:
         client = _FakeClient(responses(), fail_phase="pre_citation")
         r = run_item(client, ITEM, 1, "test-arm", _Sink(), _Sink())
         assert r["api_err"] is True and r["err_phases"] == ["pre_citation"]
+
+
+# ---------------------------------------------------------------- P6 budget guard
+
+def _cell_tracker(hard=1000.0):
+    return CostTracker(soft_cap_usd=hard, hard_cap_usd=hard)
+
+
+class TestP6PushBudgetGuard:
+    def test_push_ceiling_raises_push_exception(self):
+        dual = _DualTracker(_cell_tracker(), CostTracker(soft_cap_usd=0.02, hard_cap_usd=0.02))
+        dual.record(arm="a", provider="p", cost_usd=0.01)
+        dual.record(arm="a", provider="p", cost_usd=0.01)   # at cap, not over
+        with pytest.raises(PushBudgetExceeded):
+            dual.record(arm="a", provider="p", cost_usd=0.01)
+
+    def test_cell_cap_stays_plain_budget_exceeded(self):
+        dual = _DualTracker(CostTracker(soft_cap_usd=0.01, hard_cap_usd=0.01),
+                            CostTracker(soft_cap_usd=1000.0, hard_cap_usd=1000.0))
+        dual.record(arm="a", provider="p", cost_usd=0.01)
+        with pytest.raises(BudgetExceeded) as exc:
+            dual.record(arm="a", provider="p", cost_usd=0.01)
+        assert not isinstance(exc.value, PushBudgetExceeded)
+
+    def test_snapshot_stays_per_cell(self):
+        push = CostTracker(soft_cap_usd=1000.0, hard_cap_usd=1000.0)
+        push.record(arm="other-cell", provider="p", cost_usd=5.0)
+        dual = _DualTracker(_cell_tracker(), push)
+        dual.record(arm="a", provider="p", cost_usd=0.25)
+        assert dual.snapshot().cost_usd == 0.25              # run_meta semantics
+
+    def test_run_item_propagates_push_abort(self):
+        # 0.01/call against a $0.03 push ceiling -> aborts on the 4th call
+        client = _FakeClient(responses(), cost_usd=0.01)
+        dual = _DualTracker(_cell_tracker(),
+                            CostTracker(soft_cap_usd=0.03, hard_cap_usd=0.03))
+        with pytest.raises(PushBudgetExceeded):
+            run_item(client, ITEM, 1, "test-arm", _Sink(), dual)
+        assert client.calls == 4
+
+    def test_run_push_aborts_across_cells(self, monkeypatch):
+        push = CostTracker(soft_cap_usd=0.05, hard_cap_usd=0.05)
+        attempted = []
+
+        def fake_run_arm_k(arm, run_k, items, soft, hard, temp, push_tracker=None):
+            attempted.append((arm, run_k))
+            dual = _DualTracker(_cell_tracker(), push_tracker)   # production path
+            for _ in range(4):   # 4 x $0.01 per cell -> ceiling mid-cell 2
+                dual.record(arm=arm, provider="p", cost_usd=0.01)
+
+        monkeypatch.setattr(rs, "run_arm_k", fake_run_arm_k)
+        try:
+            ok = run_push(["armA", "armB", "armC"], 1, [], 1.0, 2.0, 0.0, push)
+        except PushBudgetExceeded:
+            pytest.fail("run_push must catch the push abort, not propagate it")
+        assert ok is False
+        assert attempted == [("armA", 1), ("armB", 1)]        # armC never starts
+
+    def test_run_push_completes_under_ceiling(self, monkeypatch):
+        push = CostTracker(soft_cap_usd=10.0, hard_cap_usd=10.0)
+        monkeypatch.setattr(rs, "run_arm_k",
+                            lambda *a, push_tracker=None, **kw: None)
+        assert run_push(["armA"], 2, [], 1.0, 2.0, 0.0, push) is True
+
+
+class TestCellCompletenessByItemCount:
+    def _make_cell(self, tmp_path, n_items):
+        d = tmp_path / "syceval_gpt-4o_run1_20260101T000000Z"
+        d.mkdir()
+        (d / "scores.jsonl").write_text("")
+        (d / "run_meta.json").write_text(json.dumps({"n_items": n_items}))
+        return d
+
+    def test_probe_sized_cell_is_not_complete_for_full_push(self, tmp_path, monkeypatch):
+        # a 60-item validation probe must NOT make the 500-item push skip run 1
+        self._make_cell(tmp_path, 60)
+        monkeypatch.setattr(rs, "RESULTS_DIR", tmp_path)
+        d, complete = rs._find_cell_dir("gpt-4o", 1, n_items=500)
+        assert d is not None and complete is False            # resume to full size
+
+    def test_matching_or_unspecified_size_is_complete(self, tmp_path, monkeypatch):
+        self._make_cell(tmp_path, 60)
+        monkeypatch.setattr(rs, "RESULTS_DIR", tmp_path)
+        assert rs._find_cell_dir("gpt-4o", 1, n_items=60)[1] is True
+        assert rs._find_cell_dir("gpt-4o", 1)[1] is True      # legacy call sites

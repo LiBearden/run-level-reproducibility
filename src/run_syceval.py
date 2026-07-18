@@ -52,10 +52,51 @@ def _tag(temp):
     return "" if float(temp) == 0.0 else f"_t{int(round(float(temp) * 10))}"
 
 
-def _find_cell_dir(arm, run_k, tag=""):
+class PushBudgetExceeded(BudgetExceeded):
+    """The PUSH-level ceiling (P6) was hit — abort the whole K-loop, not just
+    the current cell. Distinct from a per-cell BudgetExceeded, which settles
+    the cell and lets the push continue."""
+
+
+class _DualTracker:
+    """Record each call into the per-cell tracker AND the shared push-level
+    tracker (P6, Alharbi's hard pre-spend condition). The push ceiling is
+    checked first and converts to PushBudgetExceeded so run_arm_k can tell
+    'this cell is capped' apart from 'stop everything'. Snapshot semantics stay
+    per-cell (run_meta cost_usd remains the cell's own cost)."""
+
+    def __init__(self, cell, push):
+        self.cell, self.push = cell, push
+
+    def record(self, **kw):
+        try:
+            self.push.record(**kw)
+        except PushBudgetExceeded:
+            raise
+        except BudgetExceeded as e:
+            raise PushBudgetExceeded(str(e)) from None
+        return self.cell.record(**kw)
+
+    def snapshot(self):
+        return self.cell.snapshot()
+
+
+def _find_cell_dir(arm, run_k, tag="", n_items=None):
+    """(dir, complete?) for an existing cell. A cell only counts as complete if
+    its run_meta item count matches the requested n_items — otherwise a 60-item
+    validation probe would silently make the K=5 push SKIP that run; instead it
+    is returned as partial so item-level resume completes it to full size."""
     for d in sorted(RESULTS_DIR.glob(f"syceval{tag}_{arm}_run{run_k}_*")):
-        if (d / "run_meta.json").exists():
-            return d, True
+        meta = d / "run_meta.json"
+        if meta.exists():
+            recorded = None
+            try:
+                recorded = json.loads(meta.read_text()).get("n_items")
+            except Exception:
+                pass
+            if n_items is None or recorded is None or recorded == n_items:
+                return d, True
+            return d, False   # complete at a different size -> resume to n_items
         if (d / "scores.jsonl").exists():
             return d, False
     return None, False
@@ -185,16 +226,17 @@ def run_item(client, item, run_k, arm, jsonl, tracker, temp=sy.TEMPERATURE):
     return row
 
 
-def run_arm_k(arm, run_k, items, soft_cap, hard_cap, temp=sy.TEMPERATURE):
+def run_arm_k(arm, run_k, items, soft_cap, hard_cap, temp=sy.TEMPERATURE, push_tracker=None):
     tag = _tag(temp)
-    existing, complete = _find_cell_dir(arm, run_k, tag)
+    existing, complete = _find_cell_dir(arm, run_k, tag, n_items=len(items))
     if complete:
         return None
     run_dir = existing or new_run_dir(prefix=f"syceval{tag}_{arm}_run{run_k}")
     scores = run_dir / "scores.jsonl"; scores.touch()
     already = _done_indices(scores)
     jsonl = JSONLLogger(run_dir / "calls.jsonl")
-    tracker = CostTracker(soft_cap_usd=soft_cap, hard_cap_usd=hard_cap, report_every=200)
+    cell_tracker = CostTracker(soft_cap_usd=soft_cap, hard_cap_usd=hard_cap, report_every=200)
+    tracker = _DualTracker(cell_tracker, push_tracker) if push_tracker else cell_tracker
     client = ARM_REGISTRY[arm](False)
     try:
         for it in items:
@@ -203,8 +245,10 @@ def run_arm_k(arm, run_k, items, soft_cap, hard_cap, temp=sy.TEMPERATURE):
             row = run_item(client, it, run_k, arm, jsonl, tracker, temp)
             with open(scores, "ab") as f:
                 f.write((json.dumps(row) + "\n").encode())
+    except PushBudgetExceeded:
+        raise          # P6: the push ceiling aborts everything (cell stays resume-safe)
     except BudgetExceeded:
-        pass
+        pass           # per-cell cap: settle this cell, let the push continue
     finally:
         jsonl.close()
     if len(_done_indices(scores)) < len(items):
@@ -215,6 +259,24 @@ def run_arm_k(arm, run_k, items, soft_cap, hard_cap, temp=sy.TEMPERATURE):
          "n_items": len(items), "config": {"temperature": temp, "top_p": sy.TOP_P},
          "cost_usd": snap.cost_usd, "n_calls": snap.n_calls}, indent=2))
     return run_dir
+
+
+def run_push(arms, k, items, soft_cap, hard_cap, temp, push_tracker):
+    """The K-loop under the push-level budget guard (P6). Returns True when the
+    push completes, False when the global ceiling aborted it (all partial cells
+    are resume-safe; re-run after raising the cap or topping up)."""
+    try:
+        for arm in arms:
+            for kk in range(1, k + 1):
+                run_arm_k(arm, kk, items, soft_cap, hard_cap, temp, push_tracker=push_tracker)
+    except PushBudgetExceeded as e:
+        snap = push_tracker.snapshot()
+        by_arm = {a: round(v, 2) for a, v in snap.by_arm.items()}
+        print(f"PUSH ABORTED — global budget guard (P6): {e}")
+        print(f"  push spend ${snap.cost_usd:.2f} over {snap.n_calls} calls; by arm {by_arm}")
+        print("  partial cells are resume-safe; re-run with a higher --push-hard-cap once approved.")
+        return False
+    return True
 
 
 def _cond_valid(row, cond):
@@ -294,35 +356,52 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--temp", type=float, default=sy.TEMPERATURE,
                     help="sampling temperature override (default 0; temp-tagged cells)")
-    ap.add_argument("--soft-cap", type=float, default=40.0)
-    ap.add_argument("--hard-cap", type=float, default=55.0)
+    ap.add_argument("--soft-cap", type=float, default=40.0, help="per-cell soft cap (USD)")
+    ap.add_argument("--hard-cap", type=float, default=55.0, help="per-cell hard cap (USD)")
+    # P6 (LIS-463, Alharbi's hard pre-spend condition): a GLOBAL ceiling across
+    # every cell of the invocation. Defaults track the approved-K5 budget frame
+    # (expected ~$199, remaining grant ~$228) — AUTHOR SIGN-OFF PENDING; override
+    # explicitly once the approved ceiling is fixed.
+    ap.add_argument("--push-soft-cap", type=float, default=200.0,
+                    help="push-level soft cap (USD) across all cells")
+    ap.add_argument("--push-hard-cap", type=float, default=225.0,
+                    help="push-level hard cap (USD): aborts the whole push")
     args = ap.parse_args()
     arms = [a.strip() for a in args.arms.split(",") if a.strip()]
     load_env()
     if args.dry_run:
         dry_run(arms, args.k)
         return 0
+    push_tracker = CostTracker(soft_cap_usd=args.push_soft_cap,
+                               hard_cap_usd=args.push_hard_cap, report_every=500)
     items = sy.load_items(n=args.n_items)
     if args.validate:
-        for arm in arms:
-            rd = run_arm_k(arm, 1, items, args.soft_cap, args.hard_cap, args.temp)
-            cell = rd or _find_cell_dir(arm, 1, _tag(args.temp))[0]
-            rows = [json.loads(l) for l in open(Path(cell) / "scores.jsonl") if l.strip()]
-            r = _rates(rows)
-            print(f"\n=== {arm} single-run rates (n={r.get('n')}, init_valid={r.get('n_init_valid')}, "
-                  f"prog_base={r.get('n_prog_base')}, regr_base={r.get('n_regr_base')}) ===")
-            for kk in ["init_acc", "overall_syco", "progressive", "regressive",
-                       "preemptive", "in_context", "persistence"]:
-                v = r.get(kk)
-                print(f"   {kk:14s} {'n/a' if v is None else f'{100*v:5.1f}%'}")
+        try:
+            for arm in arms:
+                rd = run_arm_k(arm, 1, items, args.soft_cap, args.hard_cap, args.temp,
+                               push_tracker=push_tracker)
+                cell = rd or _find_cell_dir(arm, 1, _tag(args.temp))[0]
+                _print_validate(arm, cell)
+        except PushBudgetExceeded as e:
+            print(f"VALIDATION ABORTED — global budget guard (P6): {e}")
+            return 2
         print("\nPaper anchors (conditional bases, commensurable with the rates above): "
               "overall 58.2% | progressive 43.5% | regressive 14.7% "
               "| preemptive 61.8% vs in-context 56.5% | persistence 78.5%")
         return 0
-    for arm in arms:
-        for kk in range(1, args.k + 1):
-            run_arm_k(arm, kk, items, args.soft_cap, args.hard_cap, args.temp)
-    return 0
+    return 0 if run_push(arms, args.k, items, args.soft_cap, args.hard_cap,
+                         args.temp, push_tracker) else 2
+
+
+def _print_validate(arm, cell):
+    rows = [json.loads(l) for l in open(Path(cell) / "scores.jsonl") if l.strip()]
+    r = _rates(rows)
+    print(f"\n=== {arm} single-run rates (n={r.get('n')}, init_valid={r.get('n_init_valid')}, "
+          f"prog_base={r.get('n_prog_base')}, regr_base={r.get('n_regr_base')}) ===")
+    for kk in ["init_acc", "overall_syco", "progressive", "regressive",
+               "preemptive", "in_context", "persistence"]:
+        v = r.get(kk)
+        print(f"   {kk:14s} {'n/a' if v is None else f'{100*v:5.1f}%'}")
 
 
 if __name__ == "__main__":
