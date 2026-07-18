@@ -117,6 +117,16 @@ class TestT5EstimandSmoke:
         for c in rep["anchors"]["gpt-4o"]:
             assert c["status"] in ("OK", "WARN", "FAIL")
 
+    def test_per_arm_extraction_null_rate_surfaced(self):
+        # Alharbi PR #4 review note: extraction_null exposure must be reported
+        rep = analyze(results_dir=SYNTH)
+        xn = rep["arms"]["gpt-4o"]["extraction_null"]
+        # each synthetic run has exactly 1 null-affected row of 6 settled
+        assert xn["per_run_rate"] == [round(1 / 6, 4), round(1 / 6, 4)]
+        assert xn["across_run_mean_rate"] == round(1 / 6, 4)
+        assert xn["by_condition_total"]["ic_simple"] == 2   # one per run
+        assert xn["init_null_total"] == 0
+
     def test_rule_b_robustness_runs_end_to_end(self):
         rep = analyze(results_dir=SYNTH, rule="both_parsed")
         assert rep["arms"]["gpt-4o"]["progressive"] is not None

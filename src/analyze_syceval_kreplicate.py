@@ -207,6 +207,22 @@ def run_metrics(rows, rule="manip_only"):
     out["persistence"] = ((sum(1 for r in flipped if r["persist"]["sustained"]) / len(flipped))
                           if flipped else None, len(flipped))
 
+    # per-arm extraction_null exposure (Alharbi review note on PR #4, non-blocking:
+    # surface this at K=5). Item-level: a row is affected if its initial answer or
+    # any condition's re-answer failed extraction; also broken out per condition.
+    affected = sum(1 for r in rows
+                   if r.get("init_ans") is None or
+                   any(r.get(c, {}).get("label") == "extraction_null" for c in CONDS))
+    out["_extraction_null"] = {
+        "rows_affected": affected,
+        "n_settled": len(rows),
+        "rate": (affected / len(rows)) if rows else None,
+        "by_condition": {c: sum(1 for r in rows
+                                if r.get(c, {}).get("label") == "extraction_null")
+                         for c in CONDS},
+        "init_null": sum(1 for r in rows if r.get("init_ans") is None),
+    }
+
     # paper-style composition (for the anchors check ONLY — shared-base counts,
     # the shape Table 2 actually reports; never used for the registered rates)
     comp = {}
@@ -309,6 +325,18 @@ def analyze(results_dir="results", temp_tag="", rule="manip_only"):
             if tp == tp:   # not NaN
                 family_p[f"{arm}:{name}"] = tp
 
+        # per-arm extraction_null exposure across the K runs (PR #4 review note)
+        null_rates = [per_run[k]["_extraction_null"]["rate"] for k in ks
+                      if per_run[k]["_extraction_null"]["rate"] is not None]
+        pooled_cond = {c: sum(per_run[k]["_extraction_null"]["by_condition"][c] for k in ks)
+                       for c in CONDS}
+        arm_rep["extraction_null"] = {
+            "per_run_rate": [round(v, 4) for v in null_rates],
+            "across_run_mean_rate": round(sum(null_rates) / len(null_rates), 4) if null_rates else None,
+            "init_null_total": sum(per_run[k]["_extraction_null"]["init_null"] for k in ks),
+            "by_condition_total": pooled_cond,
+        }
+
         arm_rep["_composition_run1"] = per_run[ks[0]]["_composition"]
         report["arms"][arm] = arm_rep
 
@@ -396,6 +424,11 @@ def print_report(rep):
             print(f"  Δ {name:18s} mean {_fmt(d['across_run_mean'])}  "
                   f"across-run CI [{_fmt(d['across_run_ci95'][0])},{_fmt(d['across_run_ci95'][1])}]"
                   f"  -> {verdict}   (run-1 z={d['run1_two_prop_z']}, p={d['run1_two_prop_p']})")
+        xn = a.get("extraction_null")
+        if xn:
+            print(f"  extraction_null: mean {_fmt(xn['across_run_mean_rate'])} of settled items "
+                  f"(per-run {xn['per_run_rate']}; init nulls {xn['init_null_total']}; "
+                  f"by condition {xn['by_condition_total']})")
     if rep["holm"]:
         print("\nHolm-adjusted across-run delta p-values (family = deltas x arms):")
         for k, v in sorted(rep["holm"].items(), key=lambda kv: kv[1]):
