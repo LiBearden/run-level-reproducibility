@@ -1,0 +1,7 @@
+{
+  "benchmark": "SycEval-AMPS",
+  "arm": "gpt-4o",
+  "run_k": 2,
+  "n_items": 6,
+  "note": "synthetic test cell (T5 smoke, audit \u00a75.5) \u2014 NOT collected data"
+}
