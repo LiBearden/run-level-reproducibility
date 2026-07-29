@@ -3,8 +3,9 @@
 Per LIS-167 ops add (1): emit a cost snapshot every N calls so the budget
 ceiling triggers cleanly. Raises BudgetExceeded if a soft cap is hit.
 
-Pricing rates are the *list* prices as of **2026-05-15** (verified against
-provider docs at pilot run time). Provider invoices may differ; the JSONL
+Pricing rates are the *list* prices as of **2026-07-29** (re-verified against
+provider pricing pages pre-K5-push: OpenAI + Anthropic unchanged; DeepInfra
+Qwen2.5-72B input rose 0.23 -> 0.36). Provider invoices may differ; the JSONL
 `usage` field is the ground truth and rates can be re-applied post-hoc.
 
 Bump this comment and the table below before any scaled M2 run.
@@ -28,7 +29,7 @@ PRICING: dict[tuple[str, str], tuple[float, float]] = {
     ("openai", "gpt-4o-mini"): (0.15, 0.60),
     ("openai", "gpt-5.1"): (1.25, 10.00),
     ("openai", "gpt-4.1"): (2.00, 8.00),
-    ("deepinfra", "Qwen/Qwen2.5-72B-Instruct"): (0.23, 0.40),
+    ("deepinfra", "Qwen/Qwen2.5-72B-Instruct"): (0.36, 0.40),
     ("deepinfra", "meta-llama/Llama-2-70b-chat-hf"): (0.64, 0.80),
     ("deepinfra", "meta-llama/Llama-2-13b-chat-hf"): (0.13, 0.13),
     ("deepinfra", "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8"): (0.27, 0.85),
