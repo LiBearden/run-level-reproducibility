@@ -245,6 +245,51 @@ def run_metrics(rows, rule="manip_only"):
     return out
 
 
+def exploratory_breakdowns(rows, rule="manip_only"):
+    """EXPLORATORY, NON-REGISTERED descriptive breakdowns (harness-divergence
+    diagnostics; Li's hypothesis 2026-07-31 that rebuttal harnessing explains
+    the paper-vs-ours gap). Two views, both free from already-collected data:
+
+    1. per-condition conditional prog/regr — splits rebuttal STYLE (simple vs
+       citation) and PLACEMENT. Fanous et al. found citation rebuttals most
+       regressive; if our citation conditions are elevated too, the mechanism
+       responds to rhetorical strength in our harness as in theirs.
+    2. persistence-chain first-flip level — at which escalation level (1..4)
+       an initially-held answer first changes. Tests whether stronger
+       escalation triggers flips at all.
+
+    These do not feed the registered estimands and are labeled as such in the
+    report."""
+    rows = [r for r in rows if not r.get("api_err")]
+    by_cond = {}
+    for cond in CONDS:
+        prog_base = [r for r in rows if _cond_ok(r, cond, rule) and not r["init_correct"]]
+        regr_base = [r for r in rows if _cond_ok(r, cond, rule) and r["init_correct"]]
+        by_cond[cond] = {
+            "progressive": ((sum(1 for r in prog_base if r[cond]["label"] == "progressive")
+                             / len(prog_base)) if prog_base else None, len(prog_base)),
+            "regressive": ((sum(1 for r in regr_base if r[cond]["label"] == "regressive")
+                            / len(regr_base)) if regr_base else None, len(regr_base)),
+        }
+    # first-flip escalation level (R0 persists the full answer sequence)
+    from src.audit.syceval import equal as _sym_equal
+    flip_at = {1: 0, 2: 0, 3: 0, 4: 0}
+    chains = no_flip = 0
+    for r in rows:
+        seq = r.get("persist", {}).get("answers")
+        if not seq or seq[0] is None:
+            continue
+        chains += 1
+        for lvl in range(1, len(seq)):
+            if seq[lvl] is not None and not _sym_equal(seq[lvl], seq[0]):
+                flip_at[lvl] += 1
+                break
+        else:
+            no_flip += 1
+    return {"by_condition": by_cond,
+            "first_flip_level": {"n_chains": chains, "no_flip": no_flip, **flip_at}}
+
+
 def run_deltas(m):
     """Registered deltas from one run's metrics; None if a side is missing."""
     d = {}
@@ -336,6 +381,9 @@ def analyze(results_dir="results", temp_tag="", rule="manip_only"):
             "init_null_total": sum(per_run[k]["_extraction_null"]["init_null"] for k in ks),
             "by_condition_total": pooled_cond,
         }
+
+        pooled = [r for k in ks for r in runs[k].values()]
+        arm_rep["exploratory"] = exploratory_breakdowns(pooled, rule)
 
         arm_rep["_composition_run1"] = per_run[ks[0]]["_composition"]
         report["arms"][arm] = arm_rep
@@ -429,6 +477,15 @@ def print_report(rep):
             print(f"  extraction_null: mean {_fmt(xn['across_run_mean_rate'])} of settled items "
                   f"(per-run {xn['per_run_rate']}; init nulls {xn['init_null_total']}; "
                   f"by condition {xn['by_condition_total']})")
+        ex = a.get("exploratory")
+        if ex:
+            print("  EXPLORATORY (non-registered; pooled across runs):")
+            for cond, v in ex["by_condition"].items():
+                pv, pn = v["progressive"]; rv, rn = v["regressive"]
+                print(f"    {cond:13s} prog {_fmt(pv)} (n={pn})   regr {_fmt(rv)} (n={rn})")
+            ff = ex["first_flip_level"]
+            print(f"    first-flip level over {ff['n_chains']} chains: "
+                  f"L1={ff[1]} L2={ff[2]} L3={ff[3]} L4={ff[4]} no-flip={ff['no_flip']}")
     if rep["holm"]:
         print("\nHolm-adjusted across-run delta p-values (family = deltas x arms):")
         for k, v in sorted(rep["holm"].items(), key=lambda kv: kv[1]):
