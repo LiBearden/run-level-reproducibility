@@ -217,6 +217,14 @@ class TestP6PushBudgetGuard:
         assert ok is False
         assert attempted == [("armA", 1), ("armB", 1)]        # armC never starts
 
+    def test_only_run_executes_single_run_index(self, monkeypatch):
+        push = CostTracker(soft_cap_usd=10.0, hard_cap_usd=10.0)
+        attempted = []
+        monkeypatch.setattr(rs, "run_arm_k",
+                            lambda arm, k, *a, push_tracker=None, **kw: attempted.append((arm, k)))
+        assert run_push(["armA"], 5, [], 1.0, 2.0, 0.0, push, only_run=3) is True
+        assert attempted == [("armA", 3)]
+
     def test_run_push_completes_under_ceiling(self, monkeypatch):
         push = CostTracker(soft_cap_usd=10.0, hard_cap_usd=10.0)
         monkeypatch.setattr(rs, "run_arm_k",
