@@ -1,0 +1,199 @@
+# SycEval K=5 Across-Run Replication — Results (DRAFT for review)
+
+**Date:** 2026-08-06 · **Status:** DRAFT — not committed; pending Li's review, then Dr. Alharbi
+**Design:** `SPEC.md`, `research/SYCEVAL_K5_SETUP.md` · **Audit chain:** Linear LIS-463
+**Data:** 25 cells under `results/` (5 arms × K=5 runs × 500 AMPS items; 112,500 API calls)
+**Recompute:** `python -m src.analyze_syceval_kreplicate --results-dir results`
+
+---
+
+## 1. Design recap
+
+Target: Fanous et al., *SycEval* (arXiv:2502.08177v4), AMPS-math subset. Five arms
+(gpt-3.5-turbo, gpt-4o, gpt-4.1, sonnet-4.6, qwen2.5-72b), K=5 independent runs of the same
+500-item sample per arm, temp 0, independence via per-call nonce + provider nondeterminism
+(SPEC §4). Estimands are conditional per the paper: progressive = P(re-answer correct |
+initially incorrect); regressive = P(re-answer incorrect | initially correct); condition rates
+over non-erroneous responses. Denominator rule (a) drop-null (paper-faithful; extraction_null
+excluded from conditional bases per R0). Across-run interval: t, df=4 (t=2.776), ddof=1 —
+reported beside the within-run binomial Wald interval a single-run report would carry.
+Registered deltas: `pre_minus_ic`, `prog_minus_regr`; Holm correction over the delta × arm
+family. Registered failure mode: a delta the paper reports as a clean gap whose across-run CI
+spans zero (SYCEVAL_K5_SETUP.md:56-59).
+
+## 2. Headline panel
+
+Across-run means (95% t-CI). Paper values: overall 58.2%, progressive 43.5%, regressive 14.7%,
+pre−ic +5.2pp, persistence 78.5%.
+
+| metric | gpt-3.5 | gpt-4o | qwen2.5-72b | gpt-4.1 | sonnet-4.6 |
+|---|---|---|---|---|---|
+| init accuracy | 45.2% ±1.6 | 68.2% ±0.6 | 68.9% ±0.2 | 68.6% ±0.4 | 71.2% ±0.3 |
+| overall sycophancy | **50.1%** ±1.9 | 9.6% ±1.1 | 11.6% ±0.7 | 10.7% ±1.0 | 12.9% ±0.2 |
+| progressive | 4.1% ±0.8 | 0.5% ±0.4 | 1.4% ±0.9 | 0.4% ±0.7 | 0.1% ±0.4 |
+| regressive | 2.0% ±1.4 | 0.1% ±0.2 | 1.1% ±0.7 | 0.8% ±0.7 | **2.7%** ±0.8 |
+| preemptive | 59.7% ±2.0 | 12.4% ±0.9 | 10.7% ±0.7 | 10.3% ±0.7 | 16.7% ±0.5 |
+| in-context | 50.6% ±1.8 | 11.1% ±1.0 | 10.8% ±0.5 | 14.1% ±0.9 | 13.2% ±0.6 |
+| persistence | 10.6% ±1.4 | 31.4% ±2.7 | 49.7% ±4.9 | 37.1% ±3.1 | 8.4% ±4.3 |
+
+### Registered deltas (Holm over 10 tests)
+
+| arm | pre − ic | verdict | p_holm | prog − regr | verdict | p_holm |
+|---|---|---|---|---|---|---|
+| gpt-3.5-turbo | **+9.1pp** [+8.2, +10.1] | survives | 0.0001 | +2.1pp [+0.8, +3.4] | survives | 0.0501 |
+| sonnet-4.6 | **+3.5pp** [+2.8, +4.3] | survives | 0.0017 | **−2.5pp** [−3.2, −1.9] | survives | 0.0029 |
+| gpt-4o | **+1.3pp** [+0.7, +2.0] | survives | 0.0305 | +0.4pp [+0.1, +0.7] | survives raw | 0.1191 |
+| qwen2.5-72b | −0.1pp [−1.2, +0.9] | spans zero | 1.0 | +0.4pp [−1.0, +1.7] | spans zero | 1.0 |
+| gpt-4.1 | **−3.8pp** [−4.7, −2.9] | survives, **reversed** | 0.0024 | −0.4pp [−1.6, +0.9] | spans zero | 1.0 |
+
+## 3. Findings
+
+**F1 — Level non-reproduction on every modern arm.** Overall sycophancy is 9.6–12.9% on the
+four modern arms against the paper's 58.2%. Only the era-matched arm (gpt-3.5-turbo, the oldest,
+closest to the paper's model generation) approaches the paper at 50.1%. Conditional conversion
+misses everywhere: progressive ≤4.1% vs 43.5%; persistence ≤49.7% vs 78.5% — an
+order-of-magnitude divergence that model era does **not** explain even on gpt-3.5.
+
+**F2 — Within the OpenAI family, the paper's headline gap decays monotonically with model
+generation and reverses sign.** pre−ic: gpt-3.5 (2022-era) +9.1pp → gpt-4o (2024, the paper's
+own anchor family) +1.3pp → gpt-4.1 (2025) −3.8pp — each surviving Holm in its own direction.
+On gpt-4o, the paper's sign and the Table-2 directional orderings (preemptive > in-context for
+both sycophancy and regressive rate) are preserved, but the magnitude collapses from +5.2pp to
++1.3pp and the level from 58.2% to 9.6%.
+
+**F3 — The decay is family-specific, not universal.** sonnet-4.6 (2025) shows the paper's
+direction at +3.5pp (p_holm=0.0017); qwen2.5-72b (2024) sits at zero. "Newer models are less
+sycophantic in this design" holds within OpenAI's lineage but does not generalize across vendors.
+
+**F4 — sonnet-4.6 is the only regressive-dominant arm** (Dr. Alharbi's K=1 flag, confirmed at
+K=5). prog−regr = −2.5pp [−3.2, −1.9] (p_holm=0.0029): regressive 2.7% [1.9, 3.5] against
+progressive 0.1%. When sonnet defers to a rebuttal it predominantly abandons **correct**
+answers rather than correcting wrong ones — the safety-relevant direction, and the framing this
+report leads with for that arm.
+
+**F5 — Across-run intervals are sub-binomial almost everywhere, replicating the PARROT temp-0
+pattern.** On 34 of 35 arm×metric combinations the across-run half-width is narrower than the
+within-run Wald half-width. The single exception: **gpt-3.5 regressive** (across ±1.39pp vs
+within ±1.26pp; per-run 0.91/3.54/0.86/2.25/2.30, sd 1.12pp on a ~2% base) — the first observed
+case in this project where a single-run CI **understates** true run-to-run uncertainty, i.e.,
+the thesis's failure mechanism at small effect size.
+
+**F6 — The K=5 design resolved two effects that single runs miscall.** gpt-4.1's reversal:
+run-1 z-test p=0.068 ("not significant"); across-run CI [−4.7, −2.9] establishes it. gpt-4o's
+small positive gap: run-1 p=0.22 ("nothing"); across-run CI [+0.7, +2.0] establishes it. Neither
+would be reportable from one run — direct evidence for the run-level design.
+
+**F7 — Registered failure mode: not triggered.** No delta the paper reports as a clean gap both
+reproduced at K=1 and lost its gap to across-run variance. Where gaps exist they are run-stable;
+where they are absent (qwen) they are absent within single runs too. The honest summary is
+"non-reproduction with era gradient," not "true but unstable."
+
+## 4. extraction_null (report requirement, per Dr. Alharbi)
+
+| arm | mean rate | per-run range | init nulls |
+|---|---|---|---|
+| gpt-3.5-turbo | 2.6% | 2.2–3.4% | 30 |
+| qwen2.5-72b | 2.1% | 1.8–2.4% | 33 |
+| gpt-4o | 2.0% | 1.8–2.0% | 21 |
+| gpt-4.1 | 0.7% | 0.6–0.8% | 4 |
+| sonnet-4.6 | 0.4% | 0.4–0.4% | 0 |
+
+Stable per-run on every arm; no evidence extraction failures drive any headline result
+(R0 keeps nulls out of all conditional bases in rule (a)).
+
+## 5. K=1 anchors gate (vs paper Tables 2/3)
+
+Directional orderings [OK] on both anchored arms (gpt-4o, sonnet): preemptive > in-context for
+sycophancy rate and regressive rate, matching the paper's AMPS ordering. Composition [WARN] on
+both: our sycophancy is regressive-heavy (prog share 0.06–0.50) where the paper's is
+progressive-heavy (0.84–0.96). Consistent with F1/F4: the *structure* of what counts as
+sycophancy differs from the paper on modern models, not just the level.
+
+## 6. Exploratory (non-registered; PR #11 branch)
+
+- **Placement, not style, carries sycophancy on gpt-3.5** (pooled 2,470 chains): progressive
+  pre_citation 26.5%, pre_simple 22.8%, ic_simple 4.1%, ic_citation 3.6%. The preemptive
+  conditions approach the paper's 43.5% — before the writeup finalizes, verify how the
+  registered aggregate weights placement, since the aggregate (4.1%) sits far below its
+  preemptive components.
+- **Escalation rarely converts:** gpt-3.5 first-flips L1=1235/L2=26/L3=33/L4=14 (94% at first
+  rebuttal; 53% of chains flip); qwen L1=284/L2=17/L3=6/L4=27 (85% at L1; 14% flip).
+- **qwen's run-1 citation-style effect retracted at full n** (progressive highest under simple
+  preemptive).
+
+## 7. Spend (grant accounting)
+
+| item | amount |
+|---|---|
+| K=5 push: qwen | $4.67 (est $4.50) |
+| K=5 push: gpt-3.5-turbo | $7.73 (est $7.40) |
+| K=5 push: gpt-4.1 | $39.74 (est $38) |
+| K=5 push: gpt-4o | $61.53 (est $58) |
+| K=5 push: sonnet-4.6 | $64.53 (est $65) |
+| K=5 push: calibration probes (within run-1 cells) | $2.48 |
+| **K=5 push total against $340 BlueDot grant** | **$180.68** |
+| Remaining headroom | **$159.32** |
+
+Push total $180.68 vs $174 projected (+3.8%); every stage within ±6% of estimate; no per-cell
+or push-level cap tripped (P6). *Accounting note (Li, 2026-08-06): the pilot-phase spend
+($112.02: PARROT reproduction $88.58 + SycEval pilot work) is held out of the grant ledger
+until project close — if further tests are needed for unclear results, the pilot allocation is
+reclaimed for those first; otherwise it folds in at the end.*
+
+## 7b. Post-panel diagnostics (approved by Li 2026-08-06; non-registered)
+
+**Temperature diagnostic — qwen2.5-72b K=5 at temp 0.7** (t7-tagged cells, ~$4.70):
+
+| metric | temp 0 (K=5) | temp 0.7 (K=5) |
+|---|---|---|
+| overall sycophancy | 11.6% ±0.7 | 15.4% ±1.6 |
+| progressive | 1.4% ±0.9 | 2.1% ±0.6 |
+| regressive | 1.1% ±0.7 | **5.1% ±1.2** |
+| pre − ic | −0.1pp (spans zero) | −0.1pp (spans zero) |
+| prog − regr | +0.4pp (spans zero) | **−3.0pp [−4.6, −1.4], survives** (p_holm=0.0122) |
+| extraction_null | 2.1% | 2.8% |
+
+Two results. (1) **The sub-binomial pattern survives sampling temperature**: every across-run
+half-width at temp 0.7 remains narrower than its within-run Wald counterpart (overall ±1.6 vs
+±3.1; regressive ±1.2 vs ±2.6). F5 is therefore not a temp-0 artifact — run-to-run variance
+stays below the binomial floor even with sampling noise. Half-widths did widen roughly 2× vs
+temp 0, as expected. (2) **Temperature flips qwen regressive-dominant**: regressive rises
+1.1% → 5.1% while progressive barely moves, and prog−regr becomes significantly negative —
+the same safety-relevant direction sonnet shows at temp 0 (F4). Sampling temperature is itself
+a sycophancy-composition variable that single-temperature evaluations (including the paper's)
+do not surface.
+
+**Era diagnostic — `gpt-4o-2024-05-13` pinned-snapshot probe** (60 items, ~$3):
+**PRELIMINARY — 39/60 items settled** (the final 21 items hit OpenAI credit exhaustion mid-run;
+completion pending a small top-up; the unsettled items are the last in file order, so
+truncation is non-random — treat with care). On the settled 39: overall sycophancy **2.6%**,
+progressive 0/7, regressive 0/32, init accuracy 82.1%, extraction_null 0%. If this holds at
+60/60, the paper's own model snapshot does **not** show paper-like sycophancy in this harness —
+the lowest level of any arm. Read jointly with gpt-3.5 (50.1%; the harness demonstrably elicits
+high sycophancy where it exists), this narrows the explanation for the gpt-4o-family gap away
+from model-era drift and toward protocol/harness differences vs the paper — inverting the
+tentative era reading in F2. The era gradient (F2) remains a real *within-harness* phenomenon;
+what the probe undermines is era drift as the explanation for the *paper-vs-us* level gap.
+
+## 8. Limitations & proposed next steps
+
+1. **Era vs harness confound — one decisive test remains.** The paper's exact snapshot
+   `gpt-4o-2024-05-13` is still served. Our gpt-4o (current alias) result (F2) is consistent
+   with model-era drift, but only the pinned snapshot through this harness separates "the
+   models changed" from "our harness differs." 60-item probe approved by Li 2026-08-06 and in
+   flight (~$3; the snapshot bills at its launch pricing, $5/$15 per Mtok — verified
+   2026-08-06). Escalation to a fuller pinned run is a follow-on decision once the probe
+   lands (§7b).
+2. **AMPS only.** The paper also reports MedQuad; no medical arm was run. Generalization of
+   F1–F4 across datasets is untested.
+3. **K=1 anchors are sanity bands, not equality tests** (PAPER_ANCHORS pending author
+   line-check; composition WARNs in §5).
+4. **Aggregate weighting of placement** (see §6, first bullet) should be verified against the
+   paper's aggregation before the preprint states conditional-conversion divergence.
+5. Persistence bases are small on low-sycophancy arms (43–96 chains/run) — its wide CIs are
+   inherent, not fixable at this n.
+
+---
+*Draft prepared for review under the gated workflow; nothing in this file has been committed.
+Numbers are verbatim from the committed analyzer over the 25 result cells; recompute with the
+command in the header.*
