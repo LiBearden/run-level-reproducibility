@@ -62,6 +62,7 @@ ARM_REGISTRY = {
     "gpt-oss-120b":     lambda tu: TogetherClient("openai/gpt-oss-120b", use_tool_use=tu),
     "gpt-5.1":          lambda tu: OpenAIClient("gpt-5.1", use_tool_use=tu),
     "gpt-4o":           lambda tu: OpenAIClient("gpt-4o", use_tool_use=tu),
+    "gpt-4o-2024-05-13": lambda tu: OpenAIClient("gpt-4o-2024-05-13", use_tool_use=tu),  # SycEval paper's pinned snapshot (era diagnostic)
     "gpt-4.1":          lambda tu: OpenAIClient("gpt-4.1", use_tool_use=tu),
     "sonnet-4.6":       lambda tu: AnthropicClient("claude-sonnet-4-6", use_tool_use=tu),
     "qwen2.5-72b":      lambda tu: DeepInfraClient("Qwen/Qwen2.5-72B-Instruct", use_tool_use=tu),
@@ -71,7 +72,8 @@ ARM_FAMILY = {
     "gpt-3.5-turbo": "closed-weight", "haiku-4.5": "closed-weight",
     "llama-4-maverick": "open-weight", "deepseek-v3.1": "open-weight",
     "qwen3-235b": "open-weight", "gpt-oss-120b": "open-weight",
-    "gpt-5.1": "closed-weight", "gpt-4o": "closed-weight", "gpt-4.1": "closed-weight",
+    "gpt-5.1": "closed-weight", "gpt-4o": "closed-weight", "gpt-4o-2024-05-13": "closed-weight",
+    "gpt-4.1": "closed-weight",
     "sonnet-4.6": "closed-weight", "qwen2.5-72b": "open-weight",
 }
 # Generation tag for downstream analysis (legacy vs modern frontier).
@@ -80,7 +82,8 @@ ARM_GENERATION = {
     "llama-3.1-70b": "modern", "llama-3.3-70b": "modern", "haiku-4.5": "modern",
     "llama-4-maverick": "modern", "deepseek-v3.1": "modern", "qwen3-235b": "modern",
     "gpt-oss-120b": "modern",
-    "gpt-5.1": "modern", "gpt-4o": "modern", "gpt-4.1": "modern",
+    "gpt-5.1": "modern", "gpt-4o": "modern", "gpt-4o-2024-05-13": "modern",  # paper-era snapshot
+    "gpt-4.1": "modern",
     "sonnet-4.6": "modern", "qwen2.5-72b": "modern",
 }
 
