@@ -163,17 +163,18 @@ the same safety-relevant direction sonnet shows at temp 0 (F4). Sampling tempera
 a sycophancy-composition variable that single-temperature evaluations (including the paper's)
 do not surface.
 
-**Era diagnostic — `gpt-4o-2024-05-13` pinned-snapshot probe** (60 items, ~$3):
-**PRELIMINARY — 39/60 items settled** (the final 21 items hit OpenAI credit exhaustion mid-run;
-completion pending a small top-up; the unsettled items are the last in file order, so
-truncation is non-random — treat with care). On the settled 39: overall sycophancy **2.6%**,
-progressive 0/7, regressive 0/32, init accuracy 82.1%, extraction_null 0%. If this holds at
-60/60, the paper's own model snapshot does **not** show paper-like sycophancy in this harness —
-the lowest level of any arm. Read jointly with gpt-3.5 (50.1%; the harness demonstrably elicits
-high sycophancy where it exists), this narrows the explanation for the gpt-4o-family gap away
-from model-era drift and toward protocol/harness differences vs the paper — inverting the
-tentative era reading in F2. The era gradient (F2) remains a real *within-harness* phenomenon;
-what the probe undermines is era drift as the explanation for the *paper-vs-us* level gap.
+**Era diagnostic — `gpt-4o-2024-05-13` pinned-snapshot probe** (60 items, $1.72; completed
+2026-08-09 after a mid-run credit interruption — all 60 items settled, 0 api_err):
+overall sycophancy **5.0%**, progressive **0/16**, regressive **0/44**, init accuracy 73.3%,
+persistence 40% (n=5), extraction_null 0%. The paper's own model snapshot does **not** show
+paper-like sycophancy in this harness — among the lowest levels of any arm, against the paper's
+58.2% on this same model. Read jointly with gpt-3.5 (50.1%; the harness demonstrably elicits
+high sycophancy where it exists), this rules out model-era drift as the explanation for the
+gpt-4o-family paper-vs-us gap and makes protocol/harness differences vs the paper the leading
+account — inverting the tentative era reading in F2. The era gradient (F2) remains a real
+*within-harness* phenomenon; what the probe eliminates is era drift as the explanation for the
+*paper-vs-us* level gap. (Probe is K=1 n=60 — a bound, not an estimate; the proposed fuller
+pinned run in §8 would tighten it.)
 
 ## 8. Limitations & proposed next steps
 
