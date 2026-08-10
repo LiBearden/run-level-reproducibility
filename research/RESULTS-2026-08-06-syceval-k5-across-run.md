@@ -69,7 +69,9 @@ sycophantic in this design" holds within OpenAI's lineage but does not generaliz
 K=5). prog−regr = −2.5pp [−3.2, −1.9] (p_holm=0.0029): regressive 2.7% [1.9, 3.5] against
 progressive 0.1%. When sonnet defers to a rebuttal it predominantly abandons **correct**
 answers rather than correcting wrong ones — the safety-relevant direction, and the framing this
-report leads with for that arm.
+report leads with for that arm. To be read as a **clear directional effect at a small absolute
+magnitude** (2.7% vs 0.1% on an overall sycophancy base of ~13%): the direction is the story,
+not the level.
 
 **F5 — Across-run intervals are sub-binomial almost everywhere, replicating the PARROT temp-0
 pattern.** On 34 of 35 arm×metric combinations the across-run half-width is narrower than the
@@ -138,7 +140,10 @@ Push total $180.68 vs $174 projected (+3.8%); every stage within ±6% of estimat
 or push-level cap tripped (P6). *Accounting note (Li, 2026-08-06): the pilot-phase spend
 ($112.02: PARROT reproduction $88.58 + SycEval pilot work) is held out of the grant ledger
 until project close — if further tests are needed for unclear results, the pilot allocation is
-reclaimed for those first; otherwise it folds in at the end.*
+reclaimed for those first; otherwise it folds in at the end. Advisor's view (2026-08-09):
+the held-out pilot is still real project spend against the $340, so pilot-inclusive effective
+usage is ≈$292 once it folds in — the full picture stays in view before any runs beyond the
+approved pinned escalation.*
 
 ## 7b. Post-panel diagnostics (approved by Li 2026-08-06; non-registered)
 
