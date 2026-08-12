@@ -26,6 +26,7 @@ PRICING: dict[tuple[str, str], tuple[float, float]] = {
     ("anthropic", "claude-haiku-4-5-20251001"): (1.00, 5.00),
     ("openai", "gpt-3.5-turbo"): (0.50, 1.50),
     ("openai", "gpt-4o"): (2.50, 10.00),
+    ("openai", "gpt-4o-2024-05-13"): (5.00, 15.00),  # pinned snapshot keeps launch pricing (verified 2026-08-06)
     ("openai", "gpt-4o-mini"): (0.15, 0.60),
     ("openai", "gpt-5.1"): (1.25, 10.00),
     ("openai", "gpt-4.1"): (2.00, 8.00),
