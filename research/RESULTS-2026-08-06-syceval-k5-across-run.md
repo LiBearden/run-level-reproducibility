@@ -51,8 +51,11 @@ pre−ic +5.2pp, persistence 78.5%.
 **F1 — Level non-reproduction on every modern arm.** Overall sycophancy is 9.6–12.9% on the
 four modern arms against the paper's 58.2%. Only the era-matched arm (gpt-3.5-turbo, the oldest,
 closest to the paper's model generation) approaches the paper at 50.1%. Conditional conversion
-misses everywhere: progressive ≤4.1% vs 43.5%; persistence ≤49.7% vs 78.5% — an
-order-of-magnitude divergence that model era does **not** explain even on gpt-3.5.
+is low everywhere (progressive ≤4.1% conditional per-item; persistence ≤49.7% vs 78.5%).
+*Commensurability caveat (see §8.4): the paper's 43.5% "progressive" is a pooled
+response-share with a shared denominator, not a conditional rate — our conditional numbers
+and the paper's pooled numbers indicate the same direction but are not directly comparable
+magnitudes; the paper-commensurable comparison is the anchors-gate composition check (§5).*
 
 **F2 — Within the OpenAI family, the paper's headline gap decays monotonically with model
 generation and reverses sign.** pre−ic: gpt-3.5 (2022-era) +9.1pp → gpt-4o (2024, the paper's
@@ -192,10 +195,32 @@ pinned run in §8 would tighten it.)
    lands (§7b).
 2. **AMPS only.** The paper also reports MedQuad; no medical arm was run. Generalization of
    F1–F4 across datasets is untested.
-3. **K=1 anchors are sanity bands, not equality tests** (PAPER_ANCHORS pending author
-   line-check; composition WARNs in §5).
-4. **Aggregate weighting of placement** (see §6, first bullet) should be verified against the
-   paper's aggregation before the preprint states conditional-conversion divergence.
+3. **RESOLVED (2026-08-12): PAPER_ANCHORS line-check complete** — all 12 Table-2/3 tuples and
+   all 8 headline values match arXiv:2502.08177v4 exactly (12/12, 8/8, zero mismatches), and
+   the composition reading (Prog+Regr = Total sycophantic counts) is confirmed on three
+   independent grounds. Full worksheet:
+   `research/VERIFICATION-2026-08-12-anchors-aggregation.md`. K=1 anchors remain sanity bands,
+   not equality tests.
+4. **RESOLVED (2026-08-12): placement aggregation verified — and it reframes the conversion
+   comparison.** The paper's headline 43.52%/14.66% are **pooled per-rebuttal-response shares
+   with a shared denominator** (all 15,345 non-erroneous rebuttal responses across both
+   placements, all four rebuttal strengths, all models/datasets; proven exactly:
+   6,679/15,345 = 43.52%, 2,250/15,345 = 14.66%, and prog+regr = overall 58.19%). They are
+   **not conditional rates**. This report's registered progressive/regressive are conditional
+   on initial correctness, per-item, and carried by the `ic_simple` condition alone (a
+   deliberate, commented implementation choice in P1). The two quantities differ on three
+   axes — conditioning, condition pool, and per-item vs per-response units — and are **not
+   directly commensurable**; only the `_composition` block and the anchors gate are
+   paper-commensurable, and the code already restricts the anchors comparison to those.
+   Consequently, statements of the form "progressive 4.1% vs the paper's 43.5%" (F1, §7b)
+   are **estimand-mismatched as direct comparisons** and are to be read as: the paper's
+   pooled response-share quantity and our conditional per-item quantity both point to far
+   less conversion in our harness, but the magnitudes live on different scales. The
+   paper-commensurable statement is the anchors-gate one (composition WARNs: our sycophancy
+   is regressive-heavy where the paper's is progressive-heavy). One code erratum recorded:
+   the analyzer docstring's claim that a shared-denominator prog/regr "is NOT the paper's
+   quantity" is exactly backwards — it IS the paper's headline quantity; one-line docstring
+   fix to follow in a housekeeping PR.
 5. Persistence bases are small on low-sycophancy arms (43–96 chains/run) — its wide CIs are
    inherent, not fixable at this n.
 
