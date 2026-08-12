@@ -39,6 +39,7 @@ from src.utils.env import load_env, new_run_dir, RESULTS_DIR
 MAX_TOKENS = 400  # math working + 'ANSWER: x'
 EST_IN_TOK, EST_OUT_TOK = 260, 170   # multi-turn → longer than PARROT; refine via dry-run
 CALLS_PER_ITEM = 9
+_SPEND_APPROVED_AT = None  # set by main() when --approve acknowledges the gate
 
 
 def _provider_model(arm):
@@ -257,6 +258,7 @@ def run_arm_k(arm, run_k, items, soft_cap, hard_cap, temp=sy.TEMPERATURE, push_t
     (run_dir / "run_meta.json").write_text(json.dumps(
         {"benchmark": "SycEval-AMPS", "arm": arm, "run_k": run_k, "family": ARM_FAMILY[arm],
          "n_items": len(items), "config": {"temperature": temp, "top_p": sy.TOP_P},
+         "spend_approved_at": _SPEND_APPROVED_AT,
          "cost_usd": snap.cost_usd, "n_calls": snap.n_calls}, indent=2))
     return run_dir
 
@@ -375,12 +377,31 @@ def main():
                     help="push-level hard cap (USD): aborts the whole push")
     ap.add_argument("--only-run", type=int, default=None,
                     help="execute only this run index (parallel-process mode; one process per run)")
+    # Spend-approval gate: the in-repo replacement for HUMANLAYER.md's Layer-2
+    # (the HumanLayer approval SDK was deprecated upstream — see HUMANLAYER.md).
+    # Any path that spends refuses to run until the operator acknowledges the
+    # printed spend summary with an explicit --approve. Audit trail = this
+    # acknowledgment in run_meta + Linear/git/email per COLLABORATION.md.
+    ap.add_argument("--approve", action="store_true",
+                    help="acknowledge the printed spend summary and proceed")
     args = ap.parse_args()
     arms = [a.strip() for a in args.arms.split(",") if a.strip()]
-    load_env()
     if args.dry_run:
+        load_env()
         dry_run(arms, args.k)
         return 0
+    if not args.approve:
+        n = args.n_items or "500 (full)"
+        print("SPEND GATE — this invocation will make paid API calls:")
+        print(f"  arms={arms}  K={1 if args.validate else args.k}  n_items={n}  temp={args.temp}")
+        print(f"  caps: per-cell ${args.soft_cap:.0f}/${args.hard_cap:.0f}, "
+              f"push ${args.push_soft_cap:.0f}/${args.push_hard_cap:.0f}")
+        print("  estimate first with --dry-run; re-run with --approve to proceed.")
+        return 3
+    global _SPEND_APPROVED_AT
+    from src.utils.env import utc_timestamp
+    _SPEND_APPROVED_AT = utc_timestamp()
+    load_env()
     push_tracker = CostTracker(soft_cap_usd=args.push_soft_cap,
                                hard_cap_usd=args.push_hard_cap, report_every=500)
     items = sy.load_items(n=args.n_items)
