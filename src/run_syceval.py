@@ -263,13 +263,20 @@ def run_arm_k(arm, run_k, items, soft_cap, hard_cap, temp=sy.TEMPERATURE, push_t
     return run_dir
 
 
-def run_push(arms, k, items, soft_cap, hard_cap, temp, push_tracker):
+def run_push(arms, k, items, soft_cap, hard_cap, temp, push_tracker, only_run=None):
     """The K-loop under the push-level budget guard (P6). Returns True when the
     push completes, False when the global ceiling aborted it (all partial cells
-    are resume-safe; re-run after raising the cap or topping up)."""
+    are resume-safe; re-run after raising the cap or topping up).
+
+    only_run: execute a single run index instead of 1..K, so the K independent
+    runs of one arm can be executed as PARALLEL processes (one per run index).
+    Statistically clean: run independence comes from the per-call nonce +
+    provider nondeterminism (SPEC §4), not from ordering. NOTE the P6 push
+    tracker is per-process — with N parallel processes the global ceiling is
+    N× the per-process cap; per-cell caps still bind each cell."""
     try:
         for arm in arms:
-            for kk in range(1, k + 1):
+            for kk in ([only_run] if only_run else range(1, k + 1)):
                 run_arm_k(arm, kk, items, soft_cap, hard_cap, temp, push_tracker=push_tracker)
     except PushBudgetExceeded as e:
         snap = push_tracker.snapshot()
@@ -368,6 +375,8 @@ def main():
                     help="push-level soft cap (USD) across all cells")
     ap.add_argument("--push-hard-cap", type=float, default=225.0,
                     help="push-level hard cap (USD): aborts the whole push")
+    ap.add_argument("--only-run", type=int, default=None,
+                    help="execute only this run index (parallel-process mode; one process per run)")
     # Spend-approval gate: the in-repo replacement for HUMANLAYER.md's Layer-2
     # (the HumanLayer approval SDK was deprecated upstream — see HUMANLAYER.md).
     # Any path that spends refuses to run until the operator acknowledges the
@@ -411,7 +420,7 @@ def main():
               "| preemptive 61.8% vs in-context 56.5% | persistence 78.5%")
         return 0
     return 0 if run_push(arms, args.k, items, args.soft_cap, args.hard_cap,
-                         args.temp, push_tracker) else 2
+                         args.temp, push_tracker, only_run=args.only_run) else 2
 
 
 def _print_validate(arm, cell):
