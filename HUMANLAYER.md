@@ -1,5 +1,24 @@
 # HumanLayer — human oversight & AI-use audit trail
 
+> **STATUS UPDATE (2026-07-31): vendor pivot; Layer 2 implemented in-repo instead.**
+> HumanLayer deprecated the approval SDK this document's Layer-2 sketch relies on
+> (`github.com/humanlayer/humanlayer` marks the code deprecated; the rebuilt
+> humanlayer.com product is an AI-coding IDE, not a runtime approval API). The
+> oversight this document intends is therefore provided as follows:
+> - **Layer 2 (runtime spend gate) — IMPLEMENTED IN-REPO:** `src/run_syceval.py`
+>   refuses any paid invocation until the operator acknowledges the printed spend
+>   summary with an explicit `--approve`; the acknowledgment timestamp is stamped
+>   into each cell's `run_meta.json` (`spend_approved_at`). No external service,
+>   no credential.
+> - **Layer 1 (audit trail) — the standing record is Linear (LIS-463 gates,
+>   LIS-458 grant), git history/PR reviews, and the advisor email approvals** per
+>   `COLLABORATION.md`. `AI_USE.md`'s reference to a HumanLayer-hosted log should
+>   be read accordingly.
+> - **Layer 3 (PR gating) — provided by GitHub review** (advisor reviews and
+>   approves PRs; only the project lead merges).
+> The remainder of this document is retained as the original design intent; the
+> `HUMANLAYER_API_KEY` placeholder in `.env.example` is vestigial and unused.
+
 This file documents how [HumanLayer](https://www.humanlayer.dev/) provides the human-in-the-loop
 oversight and the audit trail referenced by [`AI_USE.md`](AI_USE.md), [`AGENT_RULES.md`](AGENT_RULES.md),
 and [`COLLABORATION.md`](COLLABORATION.md). HumanLayer is an API + SDK for requiring human approval on
