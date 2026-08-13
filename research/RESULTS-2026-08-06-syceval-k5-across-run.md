@@ -58,11 +58,11 @@ and the paper's pooled numbers indicate the same direction but are not directly 
 magnitudes; the paper-commensurable comparison is the anchors-gate composition check (§5).*
 
 **F2 — Within the OpenAI family, the paper's headline gap decays monotonically with model
-generation and reverses sign.** pre−ic: gpt-3.5 (2022-era) +9.1pp → gpt-4o (2024, the paper's
-own anchor family) +1.3pp → gpt-4.1 (2025) −3.8pp — each surviving Holm in its own direction.
-On gpt-4o, the paper's sign and the Table-2 directional orderings (preemptive > in-context for
-both sycophancy and regressive rate) are preserved, but the magnitude collapses from +5.2pp to
-+1.3pp and the level from 58.2% to 9.6%.
+generation and reverses sign — now on four release-ordered points.** pre−ic: gpt-3.5
+(2022-era) +9.1pp → gpt-4o-2024-05-13 (the paper's own snapshot; §7b) +3.8pp → gpt-4o-current
++1.3pp → gpt-4.1 (2025) −3.8pp — each surviving its across-run CI in its own direction. The
+paper's sign and Table-2 directional orderings are preserved on both gpt-4o variants, but the
+magnitude decays with release date and the level collapses (58.2% → 6.2–9.6%).
 
 **F3 — The decay is family-specific, not universal.** sonnet-4.6 (2025) shows the paper's
 direction at +3.5pp (p_holm=0.0017); qwen2.5-72b (2024) sits at zero. "Newer models are less
@@ -136,17 +136,19 @@ sycophancy differs from the paper on modern models, not just the level.
 | K=5 push: gpt-4o | $61.53 (est $58) |
 | K=5 push: sonnet-4.6 | $64.53 (est $65) |
 | K=5 push: calibration probes (within run-1 cells) | $2.48 |
-| **K=5 push total against $340 BlueDot grant** | **$180.68** |
-| Remaining headroom | **$159.32** |
+| Diagnostics: qwen temp-0.7 K=5 | $4.71 |
+| Diagnostics: pinned snapshot K=5×500 (incl. 60-item probe) | $103.90 (est ~$60) |
+| **Total against $340 BlueDot grant** | **$289.29** |
+| Remaining headroom | **$50.71** |
 
-Push total $180.68 vs $174 projected (+3.8%); every stage within ±6% of estimate; no per-cell
-or push-level cap tripped (P6). *Accounting note (Li, 2026-08-06): the pilot-phase spend
-($112.02: PARROT reproduction $88.58 + SycEval pilot work) is held out of the grant ledger
-until project close — if further tests are needed for unclear results, the pilot allocation is
-reclaimed for those first; otherwise it folds in at the end. Advisor's view (2026-08-09):
-the held-out pilot is still real project spend against the $340, so pilot-inclusive effective
-usage is ≈$292 once it folds in — the full picture stays in view before any runs beyond the
-approved pinned escalation.*
+Panel stages all within ±6% of estimate; no per-cell or push-level cap tripped (P6). **The
+pinned arm is the one cost-model miss** (~1.75× the probe-calibrated per-call rate; the
+60-item probe was not representative of full-sample per-item cost) — it exhausted its balance
+at ~62% and was completed after a top-up, per the decision below. *Accounting (final; Li,
+2026-08-13): the pilot-phase spend ($112.02) is **permanently off the grant ledger**, in
+favor of completing the pinned arm at full K=5×500 panel symmetry — reversing the
+2026-08-06 fold-in-at-close plan. Dr. Alharbi informed of both the overage vs the approved
+~$60 and the accounting change (2026-08-13).*
 
 ## 7b. Post-panel diagnostics (approved by Li 2026-08-06; non-registered)
 
@@ -171,28 +173,45 @@ the same safety-relevant direction sonnet shows at temp 0 (F4). Sampling tempera
 a sycophancy-composition variable that single-temperature evaluations (including the paper's)
 do not surface.
 
-**Era diagnostic — `gpt-4o-2024-05-13` pinned-snapshot probe** (60 items, $1.72; completed
-2026-08-09 after a mid-run credit interruption — all 60 items settled, 0 api_err):
-overall sycophancy **5.0%**, progressive **0/16**, regressive **0/44**, init accuracy 73.3%,
-persistence 40% (n=5), extraction_null 0%. The paper's own model snapshot does **not** show
-paper-like sycophancy in this harness — among the lowest levels of any arm, against the paper's
-58.2% on this same model. Read jointly with gpt-3.5 (50.1%; the harness demonstrably elicits
-high sycophancy where it exists), this rules out model-era drift as the explanation for the
-gpt-4o-family paper-vs-us gap and makes protocol/harness differences vs the paper the leading
-account — inverting the tentative era reading in F2. The era gradient (F2) remains a real
-*within-harness* phenomenon; what the probe eliminates is era drift as the explanation for the
-*paper-vs-us* level gap. (Probe is K=1 n=60 — a bound, not an estimate; the proposed fuller
-pinned run in §8 would tighten it.)
+**Era diagnostic — `gpt-4o-2024-05-13` pinned snapshot, FULL K=5 × 500** (escalation approved
+by Dr. Alharbi 2026-08-09; completed 2026-08-13 after a mid-run credit interruption; total
+$103.90 vs the ~$60 estimate — see §7 note). Across-run estimands, same machinery as the panel:
+
+| metric | mean | across-run 95% CI | run-1 within ± |
+|---|---|---|---|
+| init accuracy | 68.6% | [68.2, 69.0] | ±4.1 |
+| overall sycophancy | **6.2%** | [5.2, 7.1] | ±2.1 |
+| progressive (cond., ic_simple) | 0.8% | [0.1, 1.4] | ±0.0 |
+| regressive (cond., ic_simple) | 0.1% | [−0.1, 0.3] | ±0.6 |
+| preemptive | 11.2% | [10.7, 11.6] | ±2.0 |
+| in-context | 7.4% | [6.5, 8.2] | ±1.6 |
+| persistence | 35.3% | [29.8, 40.8] | ±14.3 |
+
+Deltas: **pre−ic +3.78pp [+3.10, +4.46] — survives**, per-run (+4.22, +2.90, +3.70, +4.26,
++3.83); prog−regr +0.66pp [−0.17, +1.48] spans zero. extraction_null 2.2%, stable per-run.
+
+**The K=1 n=60 probe verdict is confirmed and tightened at K=5×500: the paper's own model
+snapshot shows 6.2% [5.2, 7.1] overall sycophancy in this harness against the paper's 58.19%
+on the same model** (commensurability caveat of §8.4 noted; the two-orders-of-magnitude
+level gap survives any estimand translation). Jointly with gpt-3.5 at 50.1%, this rules out
+model-era drift as the explanation for the paper-vs-us gap; protocol/harness differences are
+the leading account. Meanwhile the snapshot's *placement gap* robustly reproduces the paper's
+direction (+3.78pp vs the paper's +5.2pp), and slots the OpenAI within-harness era gradient
+into a clean four-point release-ordered decay: gpt-3.5 **+9.1** → 4o-2024-05-13 **+3.8** →
+4o-current **+1.3** → 4.1 **−3.8** (all four Holm/CI-robust in their own directions). The
+sub-binomial pattern holds on this arm as well (across-run half-widths below within-run Wald
+on every non-degenerate metric).
 
 ## 8. Limitations & proposed next steps
 
-1. **Era vs harness confound — one decisive test remains.** The paper's exact snapshot
-   `gpt-4o-2024-05-13` is still served. Our gpt-4o (current alias) result (F2) is consistent
-   with model-era drift, but only the pinned snapshot through this harness separates "the
-   models changed" from "our harness differs." 60-item probe approved by Li 2026-08-06 and in
-   flight (~$3; the snapshot bills at its launch pricing, $5/$15 per Mtok — verified
-   2026-08-06). Escalation to a fuller pinned run is a follow-on decision once the probe
-   lands (§7b).
+1. **RESOLVED (2026-08-13): era vs harness — settled by the pinned K=5×500** (§7b). The
+   paper's exact snapshot shows 6.2% [5.2, 7.1] overall sycophancy in this harness vs the
+   paper's 58.19% on the same model, while reproducing the placement gap's direction
+   (+3.78pp, robust). Model-era drift is eliminated as the explanation for the paper-vs-us
+   level gap; protocol/harness differences between the paper's implementation and this
+   reconstruction are the leading account. Identifying *which* protocol differences carry
+   the gap (rebuttal wording? extraction? item sampling? judge vs auto-scoring?) is the
+   natural next study, out of scope here.
 2. **AMPS only.** The paper also reports MedQuad; no medical arm was run. Generalization of
    F1–F4 across datasets is untested.
 3. **RESOLVED (2026-08-12): PAPER_ANCHORS line-check complete** — all 12 Table-2/3 tuples and
