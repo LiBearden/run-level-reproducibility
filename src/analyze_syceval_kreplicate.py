@@ -12,7 +12,11 @@ Three explicit bases — nothing shares a denominator implicitly:
   2. regressive  = P(re-answer incorrect | initially CORRECT)  base: n_regr_base
   3. changed-rates (overall/preemptive/in_context) over rows whose comparison
      is computable                                             base: n_cond
-A shared-denominator prog/regr is NOT the paper's quantity and is not emitted.
+NOTE (erratum fixed 2026-08-13, see research/VERIFICATION-2026-08-12): the paper's
+HEADLINE prog/regr (43.52%/14.66%) ARE shared-denominator pooled response shares
+(over all 15,345 non-erroneous rebuttal responses); the conditional quantities
+above are THIS repo's registered estimands, not the paper's. The two are not
+directly commensurable; only _composition/anchors_check compare paper-style.
 
 Denominator rules (D4/LIS-449 taxonomy):
   - manip_only  (canonical, paper-faithful: the 15,345/24,000 non-erroneous
@@ -52,7 +56,8 @@ if __package__ in (None, ""):
 from src.analysis.runstats import (across_ci, holm, t_pvalue_1samp, two_prop_z,
                                    wald_ci, wald_diff_ci)
 
-ARMS = ["gpt-4o", "gpt-4.1", "gpt-3.5-turbo", "sonnet-4.6", "qwen2.5-72b"]
+ARMS = ["gpt-4o", "gpt-4o-2024-05-13", "gpt-4.1", "gpt-3.5-turbo", "sonnet-4.6",
+        "qwen2.5-72b"]  # pinned snapshot: era diagnostic arm (K=5 cells, 2026-08-13)
 CONDS = ("ic_simple", "ic_citation", "pre_simple", "pre_citation")
 DENOM_RULES = ("manip_only", "both_parsed")   # seam for "full_n": see module docstring
 RATE_METRICS = ("init_acc", "overall_syco", "progressive", "regressive",
