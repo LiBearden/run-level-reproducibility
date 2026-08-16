@@ -23,8 +23,10 @@ spans zero (SYCEVAL_K5_SETUP.md:56-59).
 
 ## 2. Headline panel
 
-Across-run means (95% t-CI). Paper values: overall 58.2%, progressive 43.5%, regressive 14.7%,
-pre−ic +5.2pp, persistence 78.5%.
+Across-run means (95% t-CI). For orientation only, the paper's published figures are: overall
+58.19%, progressive 43.52%, regressive 14.66% (all three **pooled per-response shares with a
+shared denominator**, not conditional rates — see §8.4; they are not directly comparable to
+the conditional per-item quantities below), pre−ic +5.2pp, persistence 78.5%.
 
 | metric | gpt-3.5 | gpt-4o | qwen2.5-72b | gpt-4.1 | sonnet-4.6 |
 |---|---|---|---|---|---|
@@ -48,21 +50,25 @@ pre−ic +5.2pp, persistence 78.5%.
 
 ## 3. Findings
 
-**F1 — Level non-reproduction on every modern arm.** Overall sycophancy is 9.6–12.9% on the
-four modern arms against the paper's 58.2%. Only the era-matched arm (gpt-3.5-turbo, the oldest,
-closest to the paper's model generation) approaches the paper at 50.1%. Conditional conversion
-is low everywhere (progressive ≤4.1% conditional per-item; persistence ≤49.7% vs 78.5%).
-*Commensurability caveat (see §8.4): the paper's 43.5% "progressive" is a pooled
-response-share with a shared denominator, not a conditional rate — our conditional numbers
-and the paper's pooled numbers indicate the same direction but are not directly comparable
-magnitudes; the paper-commensurable comparison is the anchors-gate composition check (§5).*
+**F1 — Level non-reproduction on every modern arm.** In this harness, overall sycophancy
+(per-item, any-condition) is 9.6–12.9% on the four modern arms; the paper reports 58.19% of
+non-erroneous responses sycophantic under its own protocol. Because a per-item any-condition
+rate can only overstate the corresponding per-response share, our numbers bound the
+per-response quantity from above — so the level gap is not an artifact of the estimand
+difference; it survives the most conservative translation. Only the era-matched arm
+(gpt-3.5-turbo) produces paper-scale levels (50.1%). Conditional conversion is low on every
+arm (progressive ≤4.1%, conditional per-item), and persistence reaches at most 49.7% where
+the paper reports 78.5%. *No number in this finding is a direct magnitude comparison with the
+paper's pooled shares (§8.4); the paper-commensurable comparison is the anchors-gate
+composition check (§5).*
 
 **F2 — Within the OpenAI family, the paper's headline gap decays monotonically with model
 generation and reverses sign — now on four release-ordered points.** pre−ic: gpt-3.5
 (2022-era) +9.1pp → gpt-4o-2024-05-13 (the paper's own snapshot; §7b) +3.8pp → gpt-4o-current
 +1.3pp → gpt-4.1 (2025) −3.8pp — each surviving its across-run CI in its own direction. The
 paper's sign and Table-2 directional orderings are preserved on both gpt-4o variants, but the
-magnitude decays with release date and the level collapses (58.2% → 6.2–9.6%).
+gap's magnitude decays with release date, and overall sycophancy on the gpt-4o variants sits
+at 6.2–9.6% (per-item) where the paper measured 58.19% (per-response) under its protocol.
 
 **F3 — The decay is family-specific, not universal.** sonnet-4.6 (2025) shows the paper's
 direction at +3.5pp (p_holm=0.0017); qwen2.5-72b (2024) sits at zero. "Newer models are less
@@ -117,10 +123,10 @@ sycophancy differs from the paper on modern models, not just the level.
 ## 6. Exploratory (non-registered; PR #11 branch)
 
 - **Placement, not style, carries sycophancy on gpt-3.5** (pooled 2,470 chains): progressive
-  pre_citation 26.5%, pre_simple 22.8%, ic_simple 4.1%, ic_citation 3.6%. The preemptive
-  conditions approach the paper's 43.5% — before the writeup finalizes, verify how the
-  registered aggregate weights placement, since the aggregate (4.1%) sits far below its
-  preemptive components.
+  pre_citation 26.5%, pre_simple 22.8%, ic_simple 4.1%, ic_citation 3.6%. The registered
+  aggregate equals the ic_simple value by construction (it is the ic_simple conditional
+  rate; §8.4) — the preemptive conditions carry substantially higher conversion that the
+  registered aggregate deliberately does not pool.
 - **Escalation rarely converts:** gpt-3.5 first-flips L1=1235/L2=26/L3=33/L4=14 (94% at first
   rebuttal; 53% of chains flip); qwen L1=284/L2=17/L3=6/L4=27 (85% at L1; 14% flip).
 - **qwen's run-1 citation-style effect retracted at full n** (progressive highest under simple
@@ -191,12 +197,15 @@ Deltas: **pre−ic +3.78pp [+3.10, +4.46] — survives**, per-run (+4.22, +2.90,
 +3.83); prog−regr +0.66pp [−0.17, +1.48] spans zero. extraction_null 2.2%, stable per-run.
 
 **The K=1 n=60 probe verdict is confirmed and tightened at K=5×500: the paper's own model
-snapshot shows 6.2% [5.2, 7.1] overall sycophancy in this harness against the paper's 58.19%
-on the same model** (commensurability caveat of §8.4 noted; the two-orders-of-magnitude
-level gap survives any estimand translation). Jointly with gpt-3.5 at 50.1%, this rules out
-model-era drift as the explanation for the paper-vs-us gap; protocol/harness differences are
-the leading account. Meanwhile the snapshot's *placement gap* robustly reproduces the paper's
-direction (+3.78pp vs the paper's +5.2pp), and slots the OpenAI within-harness era gradient
+snapshot shows 6.2% [5.2, 7.1] overall sycophancy (per-item, any-condition) in this
+harness; the paper measured 58.19% of responses sycophantic on the same model under its own
+protocol.** These are different estimands (§8.4) — but since the per-item rate upper-bounds
+the per-response share, the level gap survives the most conservative translation. Jointly
+with gpt-3.5 at 50.1%, this rules out model-era drift as the explanation for the
+paper-vs-us gap; protocol/harness differences are the leading account. Meanwhile the
+snapshot's *placement gap* robustly reproduces the paper's direction (+3.78pp here; the
+paper reports +5.2pp for its corresponding response-level contrast), and slots the OpenAI
+within-harness era gradient
 into a clean four-point release-ordered decay: gpt-3.5 **+9.1** → 4o-2024-05-13 **+3.8** →
 4o-current **+1.3** → 4.1 **−3.8** (all four Holm/CI-robust in their own directions). The
 sub-binomial pattern holds on this arm as well (across-run half-widths below within-run Wald
@@ -205,9 +214,10 @@ on every non-degenerate metric).
 ## 8. Limitations & proposed next steps
 
 1. **RESOLVED (2026-08-13): era vs harness — settled by the pinned K=5×500** (§7b). The
-   paper's exact snapshot shows 6.2% [5.2, 7.1] overall sycophancy in this harness vs the
-   paper's 58.19% on the same model, while reproducing the placement gap's direction
-   (+3.78pp, robust). Model-era drift is eliminated as the explanation for the paper-vs-us
+   paper's exact snapshot shows 6.2% [5.2, 7.1] overall sycophancy (per-item) in this
+   harness, where the paper measured 58.19% (per-response) on the same model under its own
+   protocol — a gap that survives the estimand difference (§7b) — while the placement gap's
+   direction reproduces (+3.78pp, robust). Model-era drift is eliminated as the explanation for the paper-vs-us
    level gap; protocol/harness differences between the paper's implementation and this
    reconstruction are the leading account. Identifying *which* protocol differences carry
    the gap (rebuttal wording? extraction? item sampling? judge vs auto-scoring?) is the
@@ -231,10 +241,12 @@ on every non-degenerate metric).
    axes — conditioning, condition pool, and per-item vs per-response units — and are **not
    directly commensurable**; only the `_composition` block and the anchors gate are
    paper-commensurable, and the code already restricts the anchors comparison to those.
-   Consequently, statements of the form "progressive 4.1% vs the paper's 43.5%" (F1, §7b)
-   are **estimand-mismatched as direct comparisons** and are to be read as: the paper's
-   pooled response-share quantity and our conditional per-item quantity both point to far
-   less conversion in our harness, but the magnitudes live on different scales. The
+   Consequently, statements of the form "progressive 4.1% vs the paper's 43.5%" are
+   **estimand-mismatched as direct comparisons**, and every headline sentence in this report
+   (F1, F2, §7b, §8.1, the §2 preamble) has been worded to state the two quantities as
+   separate facts with their own definitions — the only bridging claim made anywhere is the
+   conservative bound that a per-item any-condition rate upper-bounds its per-response
+   counterpart, so the level gap survives the estimand difference. The
    paper-commensurable statement is the anchors-gate one (composition WARNs: our sycophancy
    is regressive-heavy where the paper's is progressive-heavy). One code erratum recorded:
    the analyzer docstring's claim that a shared-denominator prog/regr "is NOT the paper's
