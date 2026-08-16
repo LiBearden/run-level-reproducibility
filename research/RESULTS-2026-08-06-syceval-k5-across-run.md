@@ -144,17 +144,23 @@ sycophancy differs from the paper on modern models, not just the level.
 | K=5 push: calibration probes (within run-1 cells) | $2.48 |
 | Diagnostics: qwen temp-0.7 K=5 | $4.71 |
 | Diagnostics: pinned snapshot K=5×500 (incl. 60-item probe) | $103.90 (est ~$60) |
-| **Total against $340 BlueDot grant** | **$289.29** |
-| Remaining headroom | **$50.71** |
+| **Total against $350 BlueDot grant** | **$289.29** |
+| Remaining headroom (unused balance per agreement §5.1) | **$60.71** |
 
 Panel stages all within ±6% of estimate; no per-cell or push-level cap tripped (P6). **The
 pinned arm is the one cost-model miss** (~1.75× the probe-calibrated per-call rate; the
 60-item probe was not representative of full-sample per-item cost) — it exhausted its balance
-at ~62% and was completed after a top-up, per the decision below. *Accounting (final; Li,
-2026-08-13): the pilot-phase spend ($112.02) is **permanently off the grant ledger**, in
-favor of completing the pinned arm at full K=5×500 panel symmetry — reversing the
-2026-08-06 fold-in-at-close plan. Dr. Alharbi informed of both the overage vs the approved
-~$60 and the accounting change (2026-08-13).*
+at ~62% and was completed after a top-up, per the decision below. *Accounting (final; Li, 2026-08-13/14): the grant is $350 (acceptance email; an earlier
+$340 figure in interim trackers was in error and is corrected here). The pilot-phase spend
+($112.02) was borne personally by the author and **predates the grant's acceptance** — under
+the agreement the Grant Period runs forward from the acceptance email (§2) and funds only
+the confirmed Purpose (§3.1), so pre-award expenditure is outside what the grant can fund;
+"self-funded pilot" is a statement of timing, not a reclassification. Total project research
+spend is therefore $401.31: $289.29 drawn against the grant + $112.02 self-funded pre-award.
+The $60.71 unused balance will be declared in the completion report per §5.1 and handled
+per §4.4 (spend in-Purpose, return, or BlueDot's written consent — decision with the
+senior author). Dr. Alharbi was informed of the pinned-run overage vs its approved ~$60
+estimate on 2026-08-13.*
 
 ## 7b. Post-panel diagnostics (approved by Li 2026-08-06; non-registered)
 
