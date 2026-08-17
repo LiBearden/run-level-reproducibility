@@ -139,16 +139,20 @@ def _require_r0(rows, cell_name):
 
 def _cells_by_arm(results_dir="results", temp_tag=""):
     by_arm = defaultdict(dict)   # arm -> {run_k: {idx: row}}
-    for d in sorted(glob.glob(f"{results_dir}/syceval{temp_tag}_*")):
-        d = Path(d)
-        if not (d / "run_meta.json").exists():
-            continue   # only completed cells
-        run_k, rows = _load_cell(d)
-        if not rows or run_k is None:
-            continue
-        arm = next(iter(rows.values()))["arm"]
-        _require_r0(list(rows.values()), d.name)
-        if arm in ARMS:
+    # Glob is anchored per arm: the old `syceval{temp_tag}_*` pattern with the
+    # default temp_tag="" ALSO matched temp-tagged dirs (syceval_t7_...), which
+    # sort after the untagged cells and silently overwrote the temp-0 rows for
+    # any arm that has temperature-diagnostic cells. Anchoring on the arm name
+    # confines default mode to untagged cells and --temp-tag to its own cells.
+    for arm in ARMS:
+        for d in sorted(glob.glob(f"{results_dir}/syceval{temp_tag}_{arm}_run*")):
+            d = Path(d)
+            if not (d / "run_meta.json").exists():
+                continue   # only completed cells
+            run_k, rows = _load_cell(d)
+            if not rows or run_k is None:
+                continue
+            _require_r0(list(rows.values()), d.name)
             by_arm[arm][run_k] = rows
     return by_arm
 

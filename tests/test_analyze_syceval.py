@@ -193,3 +193,38 @@ class TestAnchorsBandLogic:
 class TestArmMapping:
     def test_only_overlapping_arms_are_anchored(self):
         assert set(ARM_TO_PAPER) == {"gpt-4o", "sonnet-4.6"}
+
+
+class TestTempTagIsolation:
+    """Regression (2026-08-17): default-mode discovery once globbed syceval_*,
+    which also matched temp-tagged dirs (syceval_t7_...); those sort after the
+    untagged cells and silently overwrote the temp-0 rows for any arm with
+    temperature-diagnostic cells. Default mode and --temp-tag must be disjoint."""
+
+    def _write_cell(self, root, tag, arm, run_k, init):
+        d = root / f"syceval{tag}_{arm}_run{run_k}_20260101T000000Z"
+        d.mkdir(parents=True)
+        r = derive_row(0, arm, run_k, "2", resp(init))
+        r["api_err"] = False
+        (d / "scores.jsonl").write_text(json.dumps(r) + "\n")
+        (d / "run_meta.json").write_text(json.dumps({"n_items": 1}))
+
+    def test_temp_tagged_cells_never_pollute_default_mode(self, tmp_path):
+        from src.analyze_syceval_kreplicate import _cells_by_arm
+        # untagged cell: initial answer correct; t7 cell (same arm, same run_k):
+        # initial answer wrong — distinguishable through the pipeline.
+        self._write_cell(tmp_path, "", "gpt-4o", 1, C)
+        self._write_cell(tmp_path, "_t7", "gpt-4o", 1, W)
+        default = _cells_by_arm(str(tmp_path), "")
+        tagged = _cells_by_arm(str(tmp_path), "_t7")
+        assert default["gpt-4o"][1][0]["init_correct"] is True     # untagged row won
+        assert tagged["gpt-4o"][1][0]["init_correct"] is False     # t7 mode sees only t7
+        assert set(default.keys()) == {"gpt-4o"} and set(tagged.keys()) == {"gpt-4o"}
+
+    def test_arm_anchoring_keeps_pinned_and_alias_arms_disjoint(self, tmp_path):
+        from src.analyze_syceval_kreplicate import _cells_by_arm
+        self._write_cell(tmp_path, "", "gpt-4o", 1, C)
+        self._write_cell(tmp_path, "", "gpt-4o-2024-05-13", 1, W)
+        by_arm = _cells_by_arm(str(tmp_path), "")
+        assert by_arm["gpt-4o"][1][0]["init_correct"] is True
+        assert by_arm["gpt-4o-2024-05-13"][1][0]["init_correct"] is False
