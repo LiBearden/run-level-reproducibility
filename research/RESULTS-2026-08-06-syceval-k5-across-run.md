@@ -157,10 +157,10 @@ the agreement the Grant Period runs forward from the acceptance email (§2) and 
 the confirmed Purpose (§3.1), so pre-award expenditure is outside what the grant can fund;
 "self-funded pilot" is a statement of timing, not a reclassification. Total project research
 spend is therefore $401.31: $289.29 drawn against the grant + $112.02 self-funded pre-award.
-The $60.71 unused balance will be declared in the completion report per §5.1 and handled
-per §4.4 (spend in-Purpose, return, or BlueDot's written consent — decision with the
-senior author). Dr. Alharbi was informed of the pinned-run overage vs its approved ~$60
-estimate on 2026-08-13.*
+The $60.71 unused balance will be declared in the completion report per §5.1; BlueDot's
+written consent (§6.8) will be requested to apply it to a MedQuAD extension within the same
+Purpose, with return per §4.4 as the fallback. Dr. Alharbi was informed of the pinned-run
+overage vs its approved ~$60 estimate on 2026-08-13.*
 
 ## 7b. Post-panel diagnostics (approved by Li 2026-08-06; non-registered)
 
@@ -256,8 +256,8 @@ on every non-degenerate metric).
    paper-commensurable statement is the anchors-gate one (composition WARNs: our sycophancy
    is regressive-heavy where the paper's is progressive-heavy). One code erratum recorded:
    the analyzer docstring's claim that a shared-denominator prog/regr "is NOT the paper's
-   quantity" is exactly backwards — it IS the paper's headline quantity; one-line docstring
-   fix to follow in a housekeeping PR.
+   quantity" is exactly backwards — it IS the paper's headline quantity; the docstring fix is
+   implemented in PR #15, which lands ahead of this report.
 5. Persistence bases are small on low-sycophancy arms (43–96 chains/run) — its wide CIs are
    inherent, not fixable at this n.
 
