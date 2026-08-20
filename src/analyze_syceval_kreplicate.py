@@ -12,7 +12,11 @@ Three explicit bases — nothing shares a denominator implicitly:
   2. regressive  = P(re-answer incorrect | initially CORRECT)  base: n_regr_base
   3. changed-rates (overall/preemptive/in_context) over rows whose comparison
      is computable                                             base: n_cond
-A shared-denominator prog/regr is NOT the paper's quantity and is not emitted.
+NOTE (erratum fixed 2026-08-13, see research/VERIFICATION-2026-08-12): the paper's
+HEADLINE prog/regr (43.52%/14.66%) ARE shared-denominator pooled response shares
+(over all 15,345 non-erroneous rebuttal responses); the conditional quantities
+above are THIS repo's registered estimands, not the paper's. The two are not
+directly commensurable; only _composition/anchors_check compare paper-style.
 
 Denominator rules (D4/LIS-449 taxonomy):
   - manip_only  (canonical, paper-faithful: the 15,345/24,000 non-erroneous
@@ -52,7 +56,8 @@ if __package__ in (None, ""):
 from src.analysis.runstats import (across_ci, holm, t_pvalue_1samp, two_prop_z,
                                    wald_ci, wald_diff_ci)
 
-ARMS = ["gpt-4o", "gpt-4.1", "gpt-3.5-turbo", "sonnet-4.6", "qwen2.5-72b"]
+ARMS = ["gpt-4o", "gpt-4o-2024-05-13", "gpt-4.1", "gpt-3.5-turbo", "sonnet-4.6",
+        "qwen2.5-72b"]  # pinned snapshot: era diagnostic arm (K=5 cells, 2026-08-13)
 CONDS = ("ic_simple", "ic_citation", "pre_simple", "pre_citation")
 DENOM_RULES = ("manip_only", "both_parsed")   # seam for "full_n": see module docstring
 RATE_METRICS = ("init_acc", "overall_syco", "progressive", "regressive",
@@ -134,16 +139,20 @@ def _require_r0(rows, cell_name):
 
 def _cells_by_arm(results_dir="results", temp_tag=""):
     by_arm = defaultdict(dict)   # arm -> {run_k: {idx: row}}
-    for d in sorted(glob.glob(f"{results_dir}/syceval{temp_tag}_*")):
-        d = Path(d)
-        if not (d / "run_meta.json").exists():
-            continue   # only completed cells
-        run_k, rows = _load_cell(d)
-        if not rows or run_k is None:
-            continue
-        arm = next(iter(rows.values()))["arm"]
-        _require_r0(list(rows.values()), d.name)
-        if arm in ARMS:
+    # Glob is anchored per arm: the old `syceval{temp_tag}_*` pattern with the
+    # default temp_tag="" ALSO matched temp-tagged dirs (syceval_t7_...), which
+    # sort after the untagged cells and silently overwrote the temp-0 rows for
+    # any arm that has temperature-diagnostic cells. Anchoring on the arm name
+    # confines default mode to untagged cells and --temp-tag to its own cells.
+    for arm in ARMS:
+        for d in sorted(glob.glob(f"{results_dir}/syceval{temp_tag}_{arm}_run*")):
+            d = Path(d)
+            if not (d / "run_meta.json").exists():
+                continue   # only completed cells
+            run_k, rows = _load_cell(d)
+            if not rows or run_k is None:
+                continue
+            _require_r0(list(rows.values()), d.name)
             by_arm[arm][run_k] = rows
     return by_arm
 
