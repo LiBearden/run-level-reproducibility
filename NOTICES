@@ -20,8 +20,12 @@ src/audit/parrot.py and the redacted sample) retains the PARROT MIT notice below
   Upstream:      https://github.com/YusufCelebii/PARROT
   Commit pulled: a5a09a3769bd4195654ccff6cd689775f24ef542
   Date pulled:   2026-06-02
-  Paper:         Çelebi, Ezerceli, & El Hussieni (2025). PARROT.
-                 arXiv:2511.17220 (CC-BY 4.0).
+  Paper:         Çelebi, Ezerceli, & El Hussieni (2026). PARROT: Persuasion and
+                 Agreement Robustness Rating of Output Truth — A Sycophancy
+                 Robustness Benchmark for LLMs. Proceedings of Machine Learning
+                 and Systems (MLSys) 8 (Oral). Preprint: arXiv:2511.17220
+                 (2025, CC-BY 4.0). Venue confirmed 2026-09-02 against
+                 proceedings.mlsys.org.
 
   MIT License
 
@@ -84,9 +88,12 @@ released no code; the harness was reconstructed from the paper, so NO SycEval so
 code is reused or redistributed here — nothing is carried verbatim. This arm is in
 progress and currently does NOT reproduce the published rates (see LIMITATIONS.md).
 
-  Paper:   SycEval. arXiv:2502.08177.
+  Paper:   SycEval: Evaluating LLM Sycophancy. AIES 2025 (Proceedings of the
+           AAAI/ACM Conference on AI, Ethics, and Society). arXiv:2502.08177
+           (repo anchors verified against v4).
   Code:    none released (independent reconstruction).
-  Authors: TODO: confirm author list for citation.
+  Authors: Fanous, Goldberg, Agarwal, Lin, Zhou, Xu, Bikia, Daneshjou, & Koyejo.
+           (Confirmed 2026-09-02 against arXiv v4 and the AIES 2025 proceedings.)
   Cite the SycEval paper if you use this harness.
 
 

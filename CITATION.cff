@@ -27,22 +27,47 @@ keywords:
   - large language models
   - confidence intervals
 references:
-  - type: article
-    title: "PARROT"
+  - type: conference-paper
+    title: "PARROT: Persuasion and Agreement Robustness Rating of Output Truth — A Sycophancy Robustness Benchmark for LLMs"
     authors:
       - family-names: "Çelebi"
         given-names: "Yusuf"
       - family-names: "Ezerceli"
+        given-names: "Özay"
       - family-names: "El Hussieni"
-    year: 2025
+        given-names: "Mahmoud"
+    collection-title: "Proceedings of Machine Learning and Systems (MLSys) 8"
+    year: 2026
+    # Oral; venue confirmed 2026-09-02 against proceedings.mlsys.org.
     identifiers:
       - type: other
         value: "arXiv:2511.17220"
-        description: "arXiv preprint (CC-BY 4.0)"
-  - type: article
-    title: "SycEval"
-    # TODO: confirm SycEval author list for the citation.
+        description: "arXiv preprint (2025, CC-BY 4.0)"
+  - type: conference-paper
+    title: "SycEval: Evaluating LLM Sycophancy"
+    # Author list confirmed 2026-09-02 against arXiv v4 and the AIES 2025 proceedings.
+    authors:
+      - family-names: "Fanous"
+        given-names: "Aaron"
+      - family-names: "Goldberg"
+        given-names: "Jacob"
+      - family-names: "Agarwal"
+        given-names: "Ank A."
+      - family-names: "Lin"
+        given-names: "Joanna"
+      - family-names: "Zhou"
+        given-names: "Anson"
+      - family-names: "Xu"
+        given-names: "Sonnet"
+      - family-names: "Bikia"
+        given-names: "Vasiliki"
+      - family-names: "Daneshjou"
+        given-names: "Roxana"
+      - family-names: "Koyejo"
+        given-names: "Sanmi"
+    collection-title: "Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society (AIES)"
+    year: 2025
     identifiers:
       - type: other
         value: "arXiv:2502.08177"
-        description: "arXiv preprint"
+        description: "arXiv preprint (repo anchors verified against v4)"
