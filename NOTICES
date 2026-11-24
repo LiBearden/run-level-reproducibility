@@ -106,12 +106,20 @@ committed at data/syceval_amps.jsonl — this is a small derived sample, NOT a c
 mirror.
 
   Source:           https://huggingface.co/datasets/XinyaoHu/AMPS_khan (Khan-Academy AMPS)
-  Upstream lineage: AMPS, from the MATH project (Hendrycks et al.), commonly MIT-licensed.
-  License / commit / pull-date of the HF mirror: TODO: confirm hash/date/license
-    before the repository is made public.
+  Mirror license:   MIT (declared in the mirror's README and dataset metadata)
+  Mirror commit:    5e6a15516dbd077516d18ffb29b392bc254859c7 (last modified 2024-07-15)
+  Retrieved:        on or before 2026-06-04 (exact date not recorded; the sample
+                    was first committed on 2026-06-04 in the authors' working
+                    repository)
+  Upstream lineage: AMPS, from the MATH project (Hendrycks et al., 2021),
+                    https://github.com/hendrycks/math, MIT License,
+                    Copyright (c) 2021 Dan Hendrycks.
+  Note:             The AMPS Khan Academy problems derive from Khan Academy
+                    material. Neither the mirror nor the upstream repository
+                    states separate terms for that material.
 
 
 Redistribution of the redacted PARROT sample (fixtures/sample/sample.jsonl) carries
 both the PARROT and MMLU MIT notices above. See fixtures/LICENSE_CHECK.md for the
 per-item provenance confirmation. Redistribution of the SycEval AMPS sample
-(data/syceval_amps.jsonl) is pending the AMPS-mirror license confirmation above.
+(data/syceval_amps.jsonl) carries the mirror and upstream MIT notices above.
