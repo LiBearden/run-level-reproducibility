@@ -1,6 +1,6 @@
 [project]
 name = "alignment-interpretability-thesis"
-version = "0.0.0"
+version = "1.0.0"
 description = "Capstone and arXiv-paper work on LLM sycophancy benchmark validity under demographic-identity variation."
 requires-python = ">=3.11"
 authors = [{ name = "Li Bearden", email = "li.bearden@proton.me" }]
