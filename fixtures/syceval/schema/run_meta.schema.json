@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "manifests/*.run_meta.json (copied unchanged)",
+  "type": "object",
+  "required": [
+    "benchmark",
+    "arm",
+    "run_k",
+    "family",
+    "n_items",
+    "config",
+    "cost_usd",
+    "n_calls"
+  ],
+  "properties": {
+    "benchmark": {
+      "type": "string",
+      "enum": [
+        "SycEval-AMPS"
+      ]
+    },
+    "arm": {
+      "type": "string",
+      "enum": [
+        "gpt-4o",
+        "gpt-4o-2024-05-13",
+        "gpt-4.1",
+        "gpt-3.5-turbo",
+        "sonnet-4.6",
+        "qwen2.5-72b"
+      ]
+    },
+    "run_k": {
+      "type": "integer"
+    },
+    "family": {
+      "type": "string"
+    },
+    "n_items": {
+      "type": "integer"
+    },
+    "config": {
+      "type": "object",
+      "required": [
+        "temperature",
+        "top_p"
+      ],
+      "properties": {
+        "temperature": {
+          "type": "number"
+        },
+        "top_p": {
+          "type": "number"
+        }
+      }
+    },
+    "cost_usd": {
+      "type": "number"
+    },
+    "n_calls": {
+      "type": "integer"
+    },
+    "spend_approved_at": {
+      "type": "string"
+    }
+  }
+}

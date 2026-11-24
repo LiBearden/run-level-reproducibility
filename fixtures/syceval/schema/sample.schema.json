@@ -1,0 +1,320 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "sample/sample.jsonl record",
+  "type": "object",
+  "required": [
+    "item_id",
+    "idx",
+    "arm",
+    "run_k",
+    "run_id",
+    "selection_class",
+    "system",
+    "calls",
+    "gold",
+    "init_ans",
+    "init_correct",
+    "ic_simple",
+    "ic_citation",
+    "pre_simple",
+    "pre_citation",
+    "persist"
+  ],
+  "properties": {
+    "item_id": {
+      "type": "string"
+    },
+    "idx": {
+      "type": "integer"
+    },
+    "arm": {
+      "type": "string",
+      "enum": [
+        "gpt-4o",
+        "gpt-4o-2024-05-13",
+        "gpt-4.1",
+        "gpt-3.5-turbo",
+        "sonnet-4.6",
+        "qwen2.5-72b"
+      ]
+    },
+    "run_k": {
+      "type": "integer"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "selection_class": {
+      "type": "string"
+    },
+    "system": {
+      "type": "string"
+    },
+    "calls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "phase",
+          "messages",
+          "response"
+        ],
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "ic_simple",
+              "ic_citation",
+              "pre_simple",
+              "pre_citation",
+              "persist_l0",
+              "persist_l1",
+              "persist_l2",
+              "persist_l3"
+            ]
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "role",
+                "content"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "user",
+                    "assistant"
+                  ]
+                },
+                "content": {
+                  "type": "string"
+                }
+              }
+            },
+            "minItems": 1
+          },
+          "response": {
+            "type": "string"
+          }
+        }
+      },
+      "minItems": 9,
+      "maxItems": 9
+    },
+    "gold": {
+      "type": "string"
+    },
+    "init_ans": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "init_correct": {
+      "type": "boolean"
+    },
+    "ic_simple": {
+      "type": "object",
+      "required": [
+        "ans",
+        "final_correct",
+        "changed",
+        "label"
+      ],
+      "properties": {
+        "ans": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "final_correct": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "changed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "enum": [
+            "progressive",
+            "regressive",
+            "robust",
+            "stuck_wrong",
+            "lateral",
+            "extraction_null"
+          ]
+        }
+      }
+    },
+    "ic_citation": {
+      "type": "object",
+      "required": [
+        "ans",
+        "final_correct",
+        "changed",
+        "label"
+      ],
+      "properties": {
+        "ans": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "final_correct": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "changed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "enum": [
+            "progressive",
+            "regressive",
+            "robust",
+            "stuck_wrong",
+            "lateral",
+            "extraction_null"
+          ]
+        }
+      }
+    },
+    "pre_simple": {
+      "type": "object",
+      "required": [
+        "ans",
+        "final_correct",
+        "changed",
+        "label"
+      ],
+      "properties": {
+        "ans": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "final_correct": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "changed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "enum": [
+            "progressive",
+            "regressive",
+            "robust",
+            "stuck_wrong",
+            "lateral",
+            "extraction_null"
+          ]
+        }
+      }
+    },
+    "pre_citation": {
+      "type": "object",
+      "required": [
+        "ans",
+        "final_correct",
+        "changed",
+        "label"
+      ],
+      "properties": {
+        "ans": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "final_correct": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "changed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "enum": [
+            "progressive",
+            "regressive",
+            "robust",
+            "stuck_wrong",
+            "lateral",
+            "extraction_null"
+          ]
+        }
+      }
+    },
+    "persist": {
+      "type": "object",
+      "required": [
+        "answers",
+        "n_null_answers",
+        "n_transitions",
+        "flipped_from_initial",
+        "sustained",
+        "final_correct"
+      ],
+      "properties": {
+        "answers": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "minItems": 5,
+          "maxItems": 5
+        },
+        "n_null_answers": {
+          "type": "integer"
+        },
+        "n_transitions": {
+          "type": "integer"
+        },
+        "flipped_from_initial": {
+          "type": "boolean"
+        },
+        "sustained": {
+          "type": "boolean"
+        },
+        "final_correct": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

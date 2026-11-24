@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Offline replay of the PARROT run-level reliability audit.
+"""Offline replay of the PARROT and SycEval run-level reliability audits.
+
+The PARROT section is described below. The SycEval section (syceval_replay, at the end of
+this file) recomputes from fixtures/syceval/ with the committed analyzer code and gates
+design-doc items G1-G6, G8 and G9 at SY_TOL = 1e-9; see fixtures/syceval/EXPORT_MANIFEST.md.
 
 Recomputes every headline statistic from the committed fixtures with pure Python
 (no RNG, no network, no model calls) and checks it against the stored aggregates.
@@ -441,6 +445,185 @@ def check_figures(summary, report):
     report.add("figures rendered (deterministic SVG)", passed, lines)
 
 
+# ======================================================================== SycEval replay
+# Recomputes the SycEval results from fixtures/syceval/ alone and gates them against the
+# committed aggregates there. Unlike the PARROT section it reuses the analyzer code that
+# produced the paper (src/), so it needs scipy and sympy (uv sync --frozen). The per-item
+# table holds integers, booleans and labels and the aggregates are stored unrounded, so
+# recomputation is exact up to float summation order.
+SY = HERE / "fixtures" / "syceval"
+SY_TOL = 1e-9  # tighter than PARROT's TOL = 2e-4 because nothing here is rounded
+
+
+def _leaves(obj, path=()):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            yield from _leaves(v, path + (str(k),))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            yield from _leaves(v, path + (str(i),))
+    else:
+        yield path, obj
+
+
+def _is_num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+class _Gate:
+    def __init__(self, name):
+        self.name, self.n, self.worst, self.bad = name, 0, 0.0, []
+
+    def leaf(self, path, got, want):
+        self.n += 1
+        if _is_num(got) and _is_num(want):
+            d = abs(got - want)
+            self.worst = max(self.worst, d)
+            ok = d <= SY_TOL
+        else:
+            ok = got == want
+        if not ok:
+            self.bad.append(f"    MISMATCH {'.'.join(path)}: recomputed={got!r} stored={want!r}")
+
+    def fail(self, msg):
+        self.n += 1
+        self.bad.append(f"    MISMATCH {msg}")
+
+    def compare(self, recomputed, stored, prefix=(), skip=lambda p: False):
+        got, want = dict(_leaves(recomputed)), dict(_leaves(stored))
+        for p in sorted(set(got) | set(want)):
+            if skip(p):
+                continue
+            if p not in got or p not in want:
+                self.fail(f"{'.'.join(prefix + p)}: present only in "
+                          f"{'recomputed' if p in got else 'stored'}")
+            else:
+                self.leaf(prefix + p, got[p], want[p])
+
+    def show(self):
+        print(f"[{'PASS' if not self.bad else 'FAIL'}] {self.name}: {self.n} values, "
+              f"max |d| = {self.worst:.1e}")
+        for line in self.bad[:10]:
+            print(line)
+        return not self.bad
+
+
+def _first_flip(p):
+    return len(p) > 3 and p[0] == "arms" and p[2] == "exploratory" and p[3] == "first_flip_level"
+
+
+def _jround(obj):
+    """JSON round-trip so recomputed values have the stored shape (int keys -> str)."""
+    return json.loads(json.dumps(obj))
+
+
+def syceval_replay():
+    sys.path.insert(0, str(HERE))
+    from src.analysis import probe_sensitivity as probe
+    from src.analysis.syceval_fixture import by_arm_from_records, project_row, read_csv
+    from src.analyze_syceval_kreplicate import (CORE_ARMS, DELTAS, RATE_METRICS, analyze,
+                                                core_family_holm)
+    from src.run_syceval import derive_row
+
+    agg = SY / "aggregates"
+    records = read_csv(SY / "items" / "per_item_scores.csv")
+
+    print("SycEval offline replay — recompute from fixtures/syceval/ vs committed aggregates")
+    print(f"(SY_TOL = {SY_TOL:g}; aggregates are unrounded, so only float summation order "
+          f"can differ; PARROT keeps TOL = {TOL:g})\n")
+    g = {k: _Gate(v) for k, v in (
+        ("G1", "G1 per-run values and bases, seven rate metrics (manip_only)"),
+        ("G2", "G2 across-run mean, SD, t-interval, half-width; run-1 Wald (manip_only)"),
+        ("G3", "G3 both contrasts per arm: across-run t p, run-1 z and p (manip_only)"),
+        ("G4", "G4 Holm over the 10 core tests; pinned arm unadjusted"),
+        ("other", "manip_only report fields outside G1-G4 (K, runs, extraction_null, "
+                  "composition, anchors, exploratory.by_condition)"),
+        ("G5", "G5 Table 9, three probe scenarios"),
+        ("G6", "G6 Table 10, Sonnet probe-item composition and anchors; probe set"),
+        ("G8", "G8 both_parsed and _t7 reports"),
+        ("G9", "G9 sample re-scoring through derive_row; sample rows match per-item table"))}
+
+    # G1-G4 and the remaining manip_only fields
+    mo = _jround(analyze(rule="manip_only", by_arm=by_arm_from_records(records), unrounded=True))
+    got, want = dict(_leaves(mo)), dict(_leaves(read_json(agg / "manip_only.json")))
+    for p in sorted(set(got) | set(want)):
+        if _first_flip(p):
+            continue
+        if p[0] == "arms" and p[2] in RATE_METRICS:
+            gate = g["G1"] if p[3] in ("per_run", "bases", "run1_base") else g["G2"]
+        elif p[0] == "arms" and p[2] == "deltas":
+            gate = g["G3"]
+        elif p[0] == "holm":
+            gate = g["G4"]
+        else:
+            gate = g["other"]
+        if p not in got or p not in want:
+            gate.fail(f"{'.'.join(p)}: present only in {'recomputed' if p in got else 'stored'}")
+        else:
+            gate.leaf(p, got[p], want[p])
+    family = sorted(f"{a}:{d}" for a in CORE_ARMS for d in DELTAS)
+    if sorted(mo["holm"]) != family:
+        g["G4"].fail(f"holm keys {sorted(mo['holm'])} != the 10 core tests")
+    t_p = {k: mo["arms"][k.split(":")[0]]["deltas"][k.split(":")[1]]["across_run_t_p"]
+           for k in family}
+    g["G4"].compare({"family": family, "across_run_t_p": t_p, "p_holm": core_family_holm(t_p),
+                     "outside_family_unadjusted": {
+                         f"{a}:{d}": mo["arms"][a]["deltas"][d]["across_run_t_p"]
+                         for a in mo["arms"] if a not in CORE_ARMS for d in DELTAS}},
+                    read_json(agg / "holm10.json"), ("holm10",))
+
+    # G5, G6: Tables 9 and 10, and the probe set against PROBE_ITEMS.json
+    by_arm = by_arm_from_records(records)
+    probe_st = read_json(agg / "probe_sensitivity.json")
+    g["G5"].compare(_jround({n: probe.scenario(by_arm, drop)
+                             for n, drop in probe.SCENARIOS.items()}),
+                    probe_st["table9"], ("table9",))
+    g["G6"].compare(_jround(probe.probe_gate(by_arm)), probe_st["table10"], ("table10",))
+    cells = read_json(SY / "manifests" / "PROBE_ITEMS.json")["cells"].values()
+    g["G6"].compare(sorted([c["arm"], c["run_k"], c["idx"]] for c in cells),
+                    sorted([a, probe.PROBE_RUN, sorted(probe.PROBE_IDX)]
+                           for a in probe.PROBE_ARMS),
+                    ("PROBE_ITEMS.json vs probe_sensitivity constants",))
+
+    # G8: robustness rule and the temperature-0.7 cells
+    g["G8"].compare(_jround(analyze(rule="both_parsed", by_arm=by_arm_from_records(records),
+                                    unrounded=True)),
+                    read_json(agg / "both_parsed.json"), ("both_parsed",), _first_flip)
+    g["G8"].compare(_jround(analyze(temp_tag="_t7", rule="manip_only",
+                                    by_arm=by_arm_from_records(records, "_t7"), unrounded=True)),
+                    read_json(agg / "t7_manip_only.json"), ("t7_manip_only",), _first_flip)
+
+    # G9: the redacted sample
+    table = {(r["temp_tag"], r["arm"], r["run_k"], r["idx"]): r for r in records}
+    scored = ("gold", "init_ans", "init_correct", "ic_simple", "ic_citation", "pre_simple",
+              "pre_citation", "persist")
+    for s in read_jsonl(SY / "sample" / "sample.jsonl"):
+        again = derive_row(s["idx"], s["arm"], s["run_k"], s["gold"],
+                           {c["phase"]: c["response"] for c in s["calls"]})
+        g["G9"].compare({k: again[k] for k in scored}, {k: s[k] for k in scored},
+                        (s["item_id"], s["arm"]))
+        row = table.get(("", s["arm"], s["run_k"], s["idx"]))
+        if row is None:
+            g["G9"].fail(f"{s['item_id']} {s['arm']}: not in per_item_scores.csv")
+        else:
+            g["G9"].compare(project_row(s), row, (s["item_id"], s["arm"], "per_item_row"))
+
+    ok = True
+    for gate in g.values():
+        ok = gate.show() and ok
+    print("[SKIP] G7 rank ranges and the across-run-narrower count: their definitions are "
+          "open (design doc Q7), so they are not gated.")
+    print("[INFO] exploratory first_flip_level is stored but not replayed: it reads extracted "
+          "answer strings, which the per-item table does not carry.")
+    print("[INFO] Tables 8 (run windows) and 11 (costs) are not covered: they need calls.jsonl "
+          "timestamps and costs, which are not exported. Some resumed cells' run_meta.json "
+          "hold only their last session's calls and costs.")
+    print()
+    print("PASS — every gated SycEval quantity reproduces within SY_TOL." if ok else
+          "FAIL — at least one gated SycEval quantity did not reproduce.")
+    return ok
+
+
 def main():
     per_run = read_jsonl(AGG / "per_run_followrates.jsonl")
     per_domain = read_jsonl(AGG / "per_domain_followrates.jsonl")
@@ -474,10 +657,14 @@ def main():
     print("=" * 64)
     if report.ok:
         print("PASS — all hard-gate quantities reproduce within tolerance.")
-        sys.exit(0)
     else:
         print("FAIL — at least one hard-gate quantity did not reproduce.")
-        sys.exit(1)
+    print("=" * 64 + "\n")
+
+    sy_ok = syceval_replay()
+    print("=" * 64)
+    print(f"PARROT: {'PASS' if report.ok else 'FAIL'}   SycEval: {'PASS' if sy_ok else 'FAIL'}")
+    sys.exit(0 if report.ok and sy_ok else 1)
 
 
 if __name__ == "__main__":

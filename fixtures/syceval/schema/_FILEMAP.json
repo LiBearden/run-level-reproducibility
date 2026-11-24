@@ -1,0 +1,11 @@
+{
+  "items/per_item_scores.csv": "per_item.schema.json",
+  "aggregates/manip_only.json": "report.schema.json",
+  "aggregates/both_parsed.json": "report.schema.json",
+  "aggregates/t7_manip_only.json": "report.schema.json",
+  "aggregates/holm10.json": "holm10.schema.json",
+  "aggregates/probe_sensitivity.json": "probe_sensitivity.schema.json",
+  "manifests/PROBE_ITEMS.json": "probe_items.schema.json",
+  "manifests/*.run_meta.json": "run_meta.schema.json",
+  "sample/sample.jsonl": "sample.schema.json"
+}

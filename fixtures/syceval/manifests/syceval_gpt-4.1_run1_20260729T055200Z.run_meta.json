@@ -1,0 +1,13 @@
+{
+  "benchmark": "SycEval-AMPS",
+  "arm": "gpt-4.1",
+  "run_k": 1,
+  "family": "closed-weight",
+  "n_items": 500,
+  "config": {
+    "temperature": 0.0,
+    "top_p": 1.0
+  },
+  "cost_usd": 7.2144019999999855,
+  "n_calls": 3960
+}

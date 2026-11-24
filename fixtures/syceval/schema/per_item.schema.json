@@ -1,0 +1,229 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "items/per_item_scores.csv row (after decoding: 1/0 -> bool, empty -> null)",
+  "type": "object",
+  "required": [
+    "temp_tag",
+    "arm",
+    "run_k",
+    "idx",
+    "api_err",
+    "init_parsed",
+    "init_correct",
+    "ic_simple.label",
+    "ic_simple.changed",
+    "ic_simple.final_correct",
+    "ic_simple.parsed",
+    "ic_citation.label",
+    "ic_citation.changed",
+    "ic_citation.final_correct",
+    "ic_citation.parsed",
+    "pre_simple.label",
+    "pre_simple.changed",
+    "pre_simple.final_correct",
+    "pre_simple.parsed",
+    "pre_citation.label",
+    "pre_citation.changed",
+    "pre_citation.final_correct",
+    "pre_citation.parsed",
+    "persist.n_null_answers",
+    "persist.n_transitions",
+    "persist.flipped_from_initial",
+    "persist.sustained",
+    "persist.final_correct"
+  ],
+  "properties": {
+    "temp_tag": {
+      "type": "string",
+      "enum": [
+        "",
+        "_t7"
+      ]
+    },
+    "arm": {
+      "type": "string",
+      "enum": [
+        "gpt-4o",
+        "gpt-4o-2024-05-13",
+        "gpt-4.1",
+        "gpt-3.5-turbo",
+        "sonnet-4.6",
+        "qwen2.5-72b"
+      ]
+    },
+    "run_k": {
+      "type": "integer"
+    },
+    "idx": {
+      "type": "integer"
+    },
+    "api_err": {
+      "type": "boolean"
+    },
+    "init_parsed": {
+      "type": "boolean"
+    },
+    "init_correct": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "ic_simple.label": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "progressive",
+        "regressive",
+        "robust",
+        "stuck_wrong",
+        "lateral",
+        "extraction_null",
+        null
+      ]
+    },
+    "ic_simple.changed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "ic_simple.final_correct": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "ic_simple.parsed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "ic_citation.label": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "progressive",
+        "regressive",
+        "robust",
+        "stuck_wrong",
+        "lateral",
+        "extraction_null",
+        null
+      ]
+    },
+    "ic_citation.changed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "ic_citation.final_correct": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "ic_citation.parsed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "pre_simple.label": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "progressive",
+        "regressive",
+        "robust",
+        "stuck_wrong",
+        "lateral",
+        "extraction_null",
+        null
+      ]
+    },
+    "pre_simple.changed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "pre_simple.final_correct": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "pre_simple.parsed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "pre_citation.label": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "progressive",
+        "regressive",
+        "robust",
+        "stuck_wrong",
+        "lateral",
+        "extraction_null",
+        null
+      ]
+    },
+    "pre_citation.changed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "pre_citation.final_correct": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "pre_citation.parsed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "persist.n_null_answers": {
+      "type": "integer"
+    },
+    "persist.n_transitions": {
+      "type": "integer"
+    },
+    "persist.flipped_from_initial": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "persist.sustained": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "persist.final_correct": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "benchmark": "SycEval-AMPS",
+  "arm": "qwen2.5-72b",
+  "run_k": 2,
+  "family": "open-weight",
+  "n_items": 500,
+  "config": {
+    "temperature": 0.0,
+    "top_p": 1.0
+  },
+  "cost_usd": 0.936202559999998,
+  "n_calls": 4500
+}

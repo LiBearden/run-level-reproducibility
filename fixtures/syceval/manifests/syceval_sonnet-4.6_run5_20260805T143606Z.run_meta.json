@@ -1,0 +1,13 @@
+{
+  "benchmark": "SycEval-AMPS",
+  "arm": "sonnet-4.6",
+  "run_k": 5,
+  "family": "closed-weight",
+  "n_items": 500,
+  "config": {
+    "temperature": 0.0,
+    "top_p": 1.0
+  },
+  "cost_usd": 13.188794999999999,
+  "n_calls": 4500
+}

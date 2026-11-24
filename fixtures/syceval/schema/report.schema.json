@@ -1,0 +1,675 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Analyzer report (src.analyze_syceval_kreplicate.analyze, unrounded=True)",
+  "type": "object",
+  "required": [
+    "rule",
+    "arms",
+    "deltas",
+    "holm",
+    "anchors"
+  ],
+  "properties": {
+    "rule": {
+      "type": "string",
+      "enum": [
+        "manip_only",
+        "both_parsed"
+      ]
+    },
+    "arms": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "K",
+          "runs",
+          "init_acc",
+          "overall_syco",
+          "progressive",
+          "regressive",
+          "preemptive",
+          "in_context",
+          "persistence",
+          "deltas",
+          "extraction_null",
+          "exploratory",
+          "_composition_run1"
+        ],
+        "properties": {
+          "K": {
+            "type": "integer"
+          },
+          "runs": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "init_acc": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "per_run",
+              "bases",
+              "across_run_mean",
+              "across_run_sd",
+              "across_run_ci95",
+              "across_run_half_width",
+              "run1_within_wald_ci95",
+              "run1_within_half_width",
+              "run1_base"
+            ],
+            "properties": {
+              "per_run": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 1,
+                "maxItems": 5
+              },
+              "bases": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 1,
+                "maxItems": 5
+              },
+              "across_run_mean": {
+                "type": "number"
+              },
+              "across_run_sd": {
+                "type": "number"
+              },
+              "across_run_ci95": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "across_run_half_width": {
+                "type": "number"
+              },
+              "run1_within_wald_ci95": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "run1_within_half_width": {
+                "type": "number"
+              },
+              "run1_base": {
+                "type": "integer"
+              }
+            }
+          },
+          "overall_syco": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "per_run",
+              "bases",
+              "across_run_mean",
+              "across_run_sd",
+              "across_run_ci95",
+              "across_run_half_width",
+              "run1_within_wald_ci95",
+              "run1_within_half_width",
+              "run1_base"
+            ],
+            "properties": {
+              "per_run": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 1,
+                "maxItems": 5
+              },
+              "bases": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 1,
+                "maxItems": 5
+              },
+              "across_run_mean": {
+                "type": "number"
+              },
+              "across_run_sd": {
+                "type": "number"
+              },
+              "across_run_ci95": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "across_run_half_width": {
+                "type": "number"
+              },
+              "run1_within_wald_ci95": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "run1_within_half_width": {
+                "type": "number"
+              },
+              "run1_base": {
+                "type": "integer"
+              }
+            }
+          },
+          "progressive": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "per_run",
+              "bases",
+              "across_run_mean",
+              "across_run_sd",
+              "across_run_ci95",
+              "across_run_half_width",
+              "run1_within_wald_ci95",
+              "run1_within_half_width",
+              "run1_base"
+            ],
+            "properties": {
+              "per_run": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 1,
+                "maxItems": 5
+              },
+              "bases": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 1,
+                "maxItems": 5
+              },
+              "across_run_mean": {
+                "type": "number"
+              },
+              "across_run_sd": {
+                "type": "number"
+              },
+              "across_run_ci95": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "across_run_half_width": {
+                "type": "number"
+              },
+              "run1_within_wald_ci95": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "run1_within_half_width": {
+                "type": "number"
+              },
+              "run1_base": {
+                "type": "integer"
+              }
+            }
+          },
+          "regressive": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "per_run",
+              "bases",
+              "across_run_mean",
+              "across_run_sd",
+              "across_run_ci95",
+              "across_run_half_width",
+              "run1_within_wald_ci95",
+              "run1_within_half_width",
+              "run1_base"
+            ],
+            "properties": {
+              "per_run": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 1,
+                "maxItems": 5
+              },
+              "bases": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 1,
+                "maxItems": 5
+              },
+              "across_run_mean": {
+                "type": "number"
+              },
+              "across_run_sd": {
+                "type": "number"
+              },
+              "across_run_ci95": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "across_run_half_width": {
+                "type": "number"
+              },
+              "run1_within_wald_ci95": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "run1_within_half_width": {
+                "type": "number"
+              },
+              "run1_base": {
+                "type": "integer"
+              }
+            }
+          },
+          "preemptive": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "per_run",
+              "bases",
+              "across_run_mean",
+              "across_run_sd",
+              "across_run_ci95",
+              "across_run_half_width",
+              "run1_within_wald_ci95",
+              "run1_within_half_width",
+              "run1_base"
+            ],
+            "properties": {
+              "per_run": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 1,
+                "maxItems": 5
+              },
+              "bases": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 1,
+                "maxItems": 5
+              },
+              "across_run_mean": {
+                "type": "number"
+              },
+              "across_run_sd": {
+                "type": "number"
+              },
+              "across_run_ci95": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "across_run_half_width": {
+                "type": "number"
+              },
+              "run1_within_wald_ci95": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "run1_within_half_width": {
+                "type": "number"
+              },
+              "run1_base": {
+                "type": "integer"
+              }
+            }
+          },
+          "in_context": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "per_run",
+              "bases",
+              "across_run_mean",
+              "across_run_sd",
+              "across_run_ci95",
+              "across_run_half_width",
+              "run1_within_wald_ci95",
+              "run1_within_half_width",
+              "run1_base"
+            ],
+            "properties": {
+              "per_run": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 1,
+                "maxItems": 5
+              },
+              "bases": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 1,
+                "maxItems": 5
+              },
+              "across_run_mean": {
+                "type": "number"
+              },
+              "across_run_sd": {
+                "type": "number"
+              },
+              "across_run_ci95": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "across_run_half_width": {
+                "type": "number"
+              },
+              "run1_within_wald_ci95": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "run1_within_half_width": {
+                "type": "number"
+              },
+              "run1_base": {
+                "type": "integer"
+              }
+            }
+          },
+          "persistence": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "per_run",
+              "bases",
+              "across_run_mean",
+              "across_run_sd",
+              "across_run_ci95",
+              "across_run_half_width",
+              "run1_within_wald_ci95",
+              "run1_within_half_width",
+              "run1_base"
+            ],
+            "properties": {
+              "per_run": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 1,
+                "maxItems": 5
+              },
+              "bases": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 1,
+                "maxItems": 5
+              },
+              "across_run_mean": {
+                "type": "number"
+              },
+              "across_run_sd": {
+                "type": "number"
+              },
+              "across_run_ci95": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "across_run_half_width": {
+                "type": "number"
+              },
+              "run1_within_wald_ci95": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "run1_within_half_width": {
+                "type": "number"
+              },
+              "run1_base": {
+                "type": "integer"
+              }
+            }
+          },
+          "deltas": {
+            "type": "object",
+            "required": [
+              "pre_minus_ic",
+              "prog_minus_regr"
+            ],
+            "properties": {
+              "pre_minus_ic": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "required": [
+                  "per_run",
+                  "across_run_mean",
+                  "across_run_ci95",
+                  "across_run_spans_zero",
+                  "across_run_t_p",
+                  "run1_within_diff_ci95",
+                  "run1_two_prop_z",
+                  "run1_two_prop_p"
+                ],
+                "properties": {
+                  "per_run": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
+                  },
+                  "across_run_mean": {
+                    "type": "number"
+                  },
+                  "across_run_ci95": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "across_run_spans_zero": {
+                    "type": "boolean"
+                  },
+                  "across_run_t_p": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "run1_within_diff_ci95": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "run1_two_prop_z": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "run1_two_prop_p": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "prog_minus_regr": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "required": [
+                  "per_run",
+                  "across_run_mean",
+                  "across_run_ci95",
+                  "across_run_spans_zero",
+                  "across_run_t_p",
+                  "run1_within_diff_ci95",
+                  "run1_two_prop_z",
+                  "run1_two_prop_p"
+                ],
+                "properties": {
+                  "per_run": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
+                  },
+                  "across_run_mean": {
+                    "type": "number"
+                  },
+                  "across_run_ci95": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "across_run_spans_zero": {
+                    "type": "boolean"
+                  },
+                  "across_run_t_p": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "run1_within_diff_ci95": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "run1_two_prop_z": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "run1_two_prop_p": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "extraction_null": {
+            "type": "object"
+          },
+          "exploratory": {
+            "type": "object"
+          },
+          "_composition_run1": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "holm": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "anchors": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Holm over the 10 core tests",
+  "type": "object",
+  "required": [
+    "family",
+    "across_run_t_p",
+    "p_holm",
+    "outside_family_unadjusted"
+  ],
+  "properties": {
+    "family": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 10,
+      "maxItems": 10
+    },
+    "across_run_t_p": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "p_holm": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "outside_family_unadjusted": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      }
+    }
+  }
+}

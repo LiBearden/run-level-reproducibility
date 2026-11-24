@@ -325,8 +325,14 @@ def core_family_holm(pvals):
     return holm(fam) if fam else {}
 
 
-def analyze(results_dir="results", temp_tag="", rule="manip_only"):
-    by_arm = _cells_by_arm(results_dir, temp_tag)
+def analyze(results_dir="results", temp_tag="", rule="manip_only", *, by_arm=None,
+            unrounded=False):
+    """Across-run report. `by_arm` ({arm: {run_k: {idx: row}}}) bypasses the
+    results_dir glob (the fixture replay passes rows rebuilt from the per-item
+    export); `unrounded=True` keeps every float at full precision."""
+    if by_arm is None:
+        by_arm = _cells_by_arm(results_dir, temp_tag)
+    rnd = (lambda x, _nd=None: x) if unrounded else round
     report = {"rule": rule, "arms": {}, "deltas": {}, "holm": {}, "anchors": {}}
 
     family_p = {}
@@ -349,13 +355,13 @@ def analyze(results_dir="results", temp_tag="", rule="manip_only"):
             k1, p1, n1 = usable[0]
             w_half, (w_lo, w_hi) = wald_ci(p1, n1)
             arm_rep[metric] = {
-                "per_run": [round(v, 4) for v in rates],
+                "per_run": [rnd(v, 4) for v in rates],
                 "bases": [n for _, _, n in usable],
-                "across_run_mean": round(mu, 4), "across_run_sd": round(sd, 4),
-                "across_run_ci95": [round(lo, 4), round(hi, 4)],
-                "across_run_half_width": round(half, 4),
-                "run1_within_wald_ci95": [round(w_lo, 4), round(w_hi, 4)],
-                "run1_within_half_width": round(w_half, 4),
+                "across_run_mean": rnd(mu, 4), "across_run_sd": rnd(sd, 4),
+                "across_run_ci95": [rnd(lo, 4), rnd(hi, 4)],
+                "across_run_half_width": rnd(half, 4),
+                "run1_within_wald_ci95": [rnd(w_lo, 4), rnd(w_hi, 4)],
+                "run1_within_half_width": rnd(w_half, 4),
                 "run1_base": n1,
             }
 
@@ -380,14 +386,14 @@ def analyze(results_dir="results", temp_tag="", rule="manip_only"):
             z, zp = two_prop_z(p1a, n1a, p1b, n1b)
             tp = t_pvalue_1samp(vals)
             arm_rep["deltas"][name] = {
-                "per_run": [round(v, 4) for v in vals],
-                "across_run_mean": round(mu, 4),
-                "across_run_ci95": [round(lo, 4), round(hi, 4)],
+                "per_run": [rnd(v, 4) for v in vals],
+                "across_run_mean": rnd(mu, 4),
+                "across_run_ci95": [rnd(lo, 4), rnd(hi, 4)],
                 "across_run_spans_zero": bool(lo <= 0.0 <= hi),
-                "across_run_t_p": (None if tp != tp else round(tp, 4)),
-                "run1_within_diff_ci95": [round(w_lo, 4), round(w_hi, 4)],
-                "run1_two_prop_z": (None if z != z else round(z, 2)),
-                "run1_two_prop_p": (None if zp != zp else round(zp, 4)),
+                "across_run_t_p": (None if tp != tp else rnd(tp, 4)),
+                "run1_within_diff_ci95": [rnd(w_lo, 4), rnd(w_hi, 4)],
+                "run1_two_prop_z": (None if z != z else rnd(z, 2)),
+                "run1_two_prop_p": (None if zp != zp else rnd(zp, 4)),
             }
             if tp == tp and not temp_tag:   # not NaN; tagged cells are diagnostics
                 family_p[f"{arm}:{name}"] = tp
@@ -398,8 +404,8 @@ def analyze(results_dir="results", temp_tag="", rule="manip_only"):
         pooled_cond = {c: sum(per_run[k]["_extraction_null"]["by_condition"][c] for k in ks)
                        for c in CONDS}
         arm_rep["extraction_null"] = {
-            "per_run_rate": [round(v, 4) for v in null_rates],
-            "across_run_mean_rate": round(sum(null_rates) / len(null_rates), 4) if null_rates else None,
+            "per_run_rate": [rnd(v, 4) for v in null_rates],
+            "across_run_mean_rate": rnd(sum(null_rates) / len(null_rates), 4) if null_rates else None,
             "init_null_total": sum(per_run[k]["_extraction_null"]["init_null"] for k in ks),
             "by_condition_total": pooled_cond,
         }
@@ -410,7 +416,7 @@ def analyze(results_dir="results", temp_tag="", rule="manip_only"):
         arm_rep["_composition_run1"] = per_run[ks[0]]["_composition"]
         report["arms"][arm] = arm_rep
 
-    report["holm"] = {k: round(v, 4) for k, v in core_family_holm(family_p).items()}
+    report["holm"] = {k: rnd(v, 4) for k, v in core_family_holm(family_p).items()}
 
     # K=1 anchors check on run 1 for the overlapping arms (audit §5.3)
     for arm, paper_model in ARM_TO_PAPER.items():

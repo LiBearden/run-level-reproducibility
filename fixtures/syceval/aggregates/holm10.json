@@ -1,0 +1,42 @@
+{
+ "family": [
+  "gpt-3.5-turbo:pre_minus_ic",
+  "gpt-3.5-turbo:prog_minus_regr",
+  "gpt-4.1:pre_minus_ic",
+  "gpt-4.1:prog_minus_regr",
+  "gpt-4o:pre_minus_ic",
+  "gpt-4o:prog_minus_regr",
+  "qwen2.5-72b:pre_minus_ic",
+  "qwen2.5-72b:prog_minus_regr",
+  "sonnet-4.6:pre_minus_ic",
+  "sonnet-4.6:prog_minus_regr"
+ ],
+ "across_run_t_p": {
+  "gpt-4o:pre_minus_ic": 0.005085149828561717,
+  "gpt-4o:prog_minus_regr": 0.02977192628301173,
+  "gpt-4.1:pre_minus_ic": 0.000299244467270421,
+  "gpt-4.1:prog_minus_regr": 0.46160474466300566,
+  "gpt-3.5-turbo:pre_minus_ic": 1.3119601934621231e-05,
+  "gpt-3.5-turbo:prog_minus_regr": 0.010023310051659505,
+  "sonnet-4.6:pre_minus_ic": 0.0001897324620311065,
+  "sonnet-4.6:prog_minus_regr": 0.0004098581419548825,
+  "qwen2.5-72b:pre_minus_ic": 0.7234312938836314,
+  "qwen2.5-72b:prog_minus_regr": 0.48459547550083604
+ },
+ "p_holm": {
+  "gpt-3.5-turbo:pre_minus_ic": 0.0001311960193462123,
+  "sonnet-4.6:pre_minus_ic": 0.0017075921582799585,
+  "gpt-4.1:pre_minus_ic": 0.002393955738163368,
+  "sonnet-4.6:prog_minus_regr": 0.0028690069936841774,
+  "gpt-4o:pre_minus_ic": 0.030510898971370305,
+  "gpt-3.5-turbo:prog_minus_regr": 0.050116550258297525,
+  "gpt-4o:prog_minus_regr": 0.11908770513204692,
+  "gpt-4.1:prog_minus_regr": 1.0,
+  "qwen2.5-72b:prog_minus_regr": 1.0,
+  "qwen2.5-72b:pre_minus_ic": 1.0
+ },
+ "outside_family_unadjusted": {
+  "gpt-4o-2024-05-13:pre_minus_ic": 0.00010288179819014494,
+  "gpt-4o-2024-05-13:prog_minus_regr": 0.09208031516514324
+ }
+}

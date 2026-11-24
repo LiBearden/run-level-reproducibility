@@ -1,0 +1,143 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Tables 9 and 10 (src.analysis.probe_sensitivity)",
+  "type": "object",
+  "required": [
+    "rule",
+    "probe_items",
+    "holm_family",
+    "table9",
+    "table10"
+  ],
+  "properties": {
+    "rule": {
+      "type": "string",
+      "enum": [
+        "manip_only"
+      ]
+    },
+    "probe_items": {
+      "type": "object",
+      "required": [
+        "arms",
+        "run_k",
+        "idx"
+      ]
+    },
+    "holm_family": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 10,
+      "maxItems": 10
+    },
+    "table9": {
+      "type": "object",
+      "required": [
+        "as_reported",
+        "run1_without_probe",
+        "all_runs_without_probe"
+      ],
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 10,
+        "additionalProperties": {
+          "type": "object",
+          "required": [
+            "per_run",
+            "mean",
+            "ci95",
+            "t_p",
+            "p_holm"
+          ],
+          "properties": {
+            "per_run": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 5,
+              "maxItems": 5
+            },
+            "mean": {
+              "type": "number"
+            },
+            "ci95": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "t_p": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "p_holm": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "table10": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "run_k",
+            "n_items",
+            "composition",
+            "rates",
+            "anchors"
+          ],
+          "properties": {
+            "run_k": {
+              "type": "integer"
+            },
+            "n_items": {
+              "type": "integer"
+            },
+            "composition": {
+              "type": "object"
+            },
+            "rates": {
+              "type": "object"
+            },
+            "anchors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "check",
+                  "status"
+                ],
+                "properties": {
+                  "check": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "OK",
+                      "WARN",
+                      "FAIL"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "minItems": 5,
+        "maxItems": 5
+      }
+    }
+  }
+}
