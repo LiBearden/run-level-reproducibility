@@ -1,0 +1,10 @@
+VERIFICATION (all gates pass before any file is written)
+  35 cells, 500 rows each after dedupe (17500 rows)
+  probe items from calls.jsonl timestamps (< 2026-07-30T00:00:00+00:00) equal probe_sensitivity.PROBE_ARMS/PROBE_RUN/PROBE_IDX (3 cells x 60)
+  manip_only: analyzer report from per-item table equals raw (6 arms; first_flip_level excluded)
+  both_parsed: analyzer report from per-item table equals raw (6 arms; first_flip_level excluded)
+  t7_manip_only: analyzer report from per-item table equals raw (1 arms; first_flip_level excluded)
+  Holm over the 10 core tests equals the manip_only report's holm
+  Tables 9 and 10 from per-item table equal raw
+  re-scored 6 sampled items with derive_row: all reproduce stored gold, init_ans, init_correct, ic_simple, ic_citation, pre_simple, pre_citation, persist
+  secret scan of 43 staged files: no hits

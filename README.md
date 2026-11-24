@@ -17,6 +17,7 @@ progress** (a reconstruction that does not yet reproduce the published rates).
 ```bash
 python reproduce.py          # recompute every headline statistic from committed fixtures; render figures
 python fixtures/validate.py  # schema-validate every committed fixture record
+python fixtures/syceval/validate.py  # schema-validate the SycEval fixtures
 ```
 `reproduce.py` recomputes the across-run t-intervals, within-run Wald intervals, and mean pairwise
 Spearman rank-stability from `fixtures/aggregates/`, re-scores the redacted 6-row sample against
@@ -25,6 +26,12 @@ hard-gate mismatch. The across-run/within-run intervals and sample re-scoring ar
 (`TOL = 2e-4`, the fixtures' rounding granularity); the mean pairwise Spearman is **reported with
 per-model deltas but not gated** (rounding-induced ties shift ranks). Nothing reproduces to literal
 floating-point epsilon because the committed fixtures are rounded views — see `LIMITATIONS.md`.
+
+`reproduce.py` then replays SycEval from `fixtures/syceval/` (per-item scores, unrounded
+aggregates, a 6-item redacted sample; see `fixtures/syceval/EXPORT_MANIFEST.md`). It reruns the
+analyzer and the probe-sensitivity code on the per-item table and gates the Table 5, 9, and 10
+quantities, the per-arm rates, and the robustness reports at `SY_TOL = 1e-9`. This section needs
+scipy and sympy (`uv sync --frozen`).
 
 ## Status
 - **Private collaboration repository, eventually public.** Shared with the supervisor for review.

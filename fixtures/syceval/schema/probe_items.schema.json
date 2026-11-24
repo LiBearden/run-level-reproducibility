@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "manifests/PROBE_ITEMS.json",
+  "type": "object",
+  "required": [
+    "rule",
+    "cells"
+  ],
+  "properties": {
+    "rule": {
+      "type": "string"
+    },
+    "cells": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "temp_tag",
+          "arm",
+          "run_k",
+          "idx"
+        ],
+        "properties": {
+          "temp_tag": {
+            "type": "string"
+          },
+          "arm": {
+            "type": "string",
+            "enum": [
+              "gpt-4o",
+              "gpt-4o-2024-05-13",
+              "gpt-4.1",
+              "gpt-3.5-turbo",
+              "sonnet-4.6",
+              "qwen2.5-72b"
+            ]
+          },
+          "run_k": {
+            "type": "integer"
+          },
+          "idx": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 1
+          }
+        }
+      }
+    }
+  }
+}
