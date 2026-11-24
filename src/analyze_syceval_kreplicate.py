@@ -58,6 +58,11 @@ from src.analysis.runstats import (across_ci, holm, t_pvalue_1samp, two_prop_z,
 
 ARMS = ["gpt-4o", "gpt-4o-2024-05-13", "gpt-4.1", "gpt-3.5-turbo", "sonnet-4.6",
         "qwen2.5-72b"]  # pinned snapshot: era diagnostic arm (K=5 cells, 2026-08-13)
+# The pre-specified Holm family (Li Bearden, 2026-10-16): both DELTAS for these five
+# core arms, 10 tests. The pinned gpt-4o-2024-05-13 arm and the temperature-tagged
+# (_t7) cells are diagnostics: they keep their contrasts and unadjusted p-values but
+# are never adjusted with the family.
+CORE_ARMS = ("gpt-4o", "gpt-4.1", "gpt-3.5-turbo", "sonnet-4.6", "qwen2.5-72b")
 CONDS = ("ic_simple", "ic_citation", "pre_simple", "pre_citation")
 DENOM_RULES = ("manip_only", "both_parsed")   # seam for "full_n": see module docstring
 RATE_METRICS = ("init_acc", "overall_syco", "progressive", "regressive",
@@ -312,6 +317,14 @@ def run_deltas(m):
 
 
 # ------------------------------------------------------------------- across-run
+def core_family_holm(pvals):
+    """Holm over the pre-specified family only: keys "<arm>:<delta>" whose arm is
+    in CORE_ARMS (10 tests when every core arm is present). Other keys and NaN
+    p-values are dropped. Returns unrounded adjusted p-values."""
+    fam = {k: p for k, p in pvals.items() if k.split(":")[0] in CORE_ARMS and p == p}
+    return holm(fam) if fam else {}
+
+
 def analyze(results_dir="results", temp_tag="", rule="manip_only"):
     by_arm = _cells_by_arm(results_dir, temp_tag)
     report = {"rule": rule, "arms": {}, "deltas": {}, "holm": {}, "anchors": {}}
@@ -376,7 +389,7 @@ def analyze(results_dir="results", temp_tag="", rule="manip_only"):
                 "run1_two_prop_z": (None if z != z else round(z, 2)),
                 "run1_two_prop_p": (None if zp != zp else round(zp, 4)),
             }
-            if tp == tp:   # not NaN
+            if tp == tp and not temp_tag:   # not NaN; tagged cells are diagnostics
                 family_p[f"{arm}:{name}"] = tp
 
         # per-arm extraction_null exposure across the K runs (PR #4 review note)
@@ -397,7 +410,7 @@ def analyze(results_dir="results", temp_tag="", rule="manip_only"):
         arm_rep["_composition_run1"] = per_run[ks[0]]["_composition"]
         report["arms"][arm] = arm_rep
 
-    report["holm"] = {k: round(v, 4) for k, v in holm(family_p).items()} if family_p else {}
+    report["holm"] = {k: round(v, 4) for k, v in core_family_holm(family_p).items()}
 
     # K=1 anchors check on run 1 for the overlapping arms (audit §5.3)
     for arm, paper_model in ARM_TO_PAPER.items():
@@ -496,7 +509,8 @@ def print_report(rep):
             print(f"    first-flip level over {ff['n_chains']} chains: "
                   f"L1={ff[1]} L2={ff[2]} L3={ff[3]} L4={ff[4]} no-flip={ff['no_flip']}")
     if rep["holm"]:
-        print("\nHolm-adjusted across-run delta p-values (family = deltas x arms):")
+        print(f"\nHolm-adjusted across-run delta p-values (family = deltas x core arms, "
+              f"{len(rep['holm'])} tests; other arms: unadjusted across_run_t_p):")
         for k, v in sorted(rep["holm"].items(), key=lambda kv: kv[1]):
             print(f"  {k:32s} p_holm={v}")
     if rep["anchors"]:

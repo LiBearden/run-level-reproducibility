@@ -228,3 +228,50 @@ class TestTempTagIsolation:
         by_arm = _cells_by_arm(str(tmp_path), "")
         assert by_arm["gpt-4o"][1][0]["init_correct"] is True
         assert by_arm["gpt-4o-2024-05-13"][1][0]["init_correct"] is False
+
+
+def _copy_synth_as(root, arms, tag=""):
+    """The two committed synthetic gpt-4o cells, copied under each arm's name."""
+    import shutil
+    for arm in arms:
+        for src in sorted(Path(SYNTH).iterdir()):
+            run = src.name.split("_run", 1)[1]
+            shutil.copytree(src, root / f"syceval{tag}_{arm}_run{run}")
+
+
+class TestCoreHolmFamily:
+    """Regression (2026-11-24): the pre-specified family is DELTAS x CORE_ARMS
+    (10 tests). analyze() once adjusted over every arm found (12 tests with the
+    pinned arm). Synthetic p-values only; no paper value is asserted."""
+
+    def test_core_arms_are_five_and_exclude_pinned(self):
+        from src.analyze_syceval_kreplicate import ARMS, CORE_ARMS
+        assert len(CORE_ARMS) == 5 and set(CORE_ARMS) <= set(ARMS)
+        assert "gpt-4o-2024-05-13" not in CORE_ARMS
+
+    def test_helper_adjusts_over_ten_tests_only(self):
+        from src.analyze_syceval_kreplicate import ARMS, core_family_holm
+        p = 0.004
+        pvals = {f"{a}:{d}": p for a in ARMS for d in DELTAS}
+        pvals["gpt-4o:extra_nan"] = float("nan")
+        adj = core_family_holm(pvals)
+        assert len(pvals) == 13 and len(adj) == 10
+        assert not any(k.startswith("gpt-4o-2024-05-13:") for k in adj)
+        # all tied: the smallest gets m * p, so m (the family size) is 10, not 12
+        assert all(v == pytest.approx(10 * p) for v in adj.values())
+
+    def test_analyze_keeps_pinned_contrasts_outside_family(self, tmp_path):
+        from src.analyze_syceval_kreplicate import ARMS, CORE_ARMS
+        _copy_synth_as(tmp_path, ARMS)
+        rep = analyze(results_dir=str(tmp_path))
+        assert set(rep["arms"]) == set(ARMS)
+        assert set(rep["holm"]) == {f"{a}:{d}" for a in CORE_ARMS for d in DELTAS}
+        pinned = rep["arms"]["gpt-4o-2024-05-13"]["deltas"]
+        assert all(pinned[d]["across_run_t_p"] is not None for d in DELTAS)
+
+    def test_temp_tagged_cells_are_never_adjusted(self, tmp_path):
+        _copy_synth_as(tmp_path, ["qwen2.5-72b"], tag="_t7")
+        rep = analyze(results_dir=str(tmp_path), temp_tag="_t7")
+        assert rep["holm"] == {}
+        d = rep["arms"]["qwen2.5-72b"]["deltas"]
+        assert all(d[n]["across_run_t_p"] is not None for n in DELTAS)
