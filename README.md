@@ -1,4 +1,6 @@
-# Run-level reproducibility of LLM sycophancy benchmarks
+<p align="center">
+  <img src="docs/assets/banner.png" alt="Run-level reproducibility: how much do LLM sycophancy scores vary between runs? For each PARROT model, the single-run 95% interval is several times wider than the interval across 5 runs." width="100%">
+</p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
