@@ -5,7 +5,9 @@ A run-level reproducibility audit of published LLM **sycophancy** benchmarks. Th
 do single-run confidence intervals understate a benchmark's true uncertainty by ignoring
 run-to-run variance across independent executions? **PARROT** is the positive control
 (reproduced; across-run CIs tighter than within-run Wald). **SycEval** is the primary target
-(in progress; currently a non-reproduction). The repo also ships the **live runner** used to
+(K = 5 runs complete on five core arms; the published rates and the Qwen2.5-72B placement gap
+did not reproduce; see `research/RESULTS-2026-08-06-syceval-k5-across-run.md` and the paper).
+The repo also ships the **live runner** used to
 generate transcripts. Authoritative research design is in `SPEC.md`.
 
 ## Standing rules (binding)
